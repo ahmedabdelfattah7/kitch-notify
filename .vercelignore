@@ -1,0 +1,10 @@
+# Never upload local secrets with `vercel deploy`. Production keys go in
+# Vercel environment variables (Sensitive), not files.
+.secrets/
+.env
+.env.*
+!.env.example
+*-service-account*.json
+*-sa.json
+*.postman_collection.json
+*.postman_environment.json

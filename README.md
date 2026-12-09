@@ -98,6 +98,14 @@ One-time setup (done by a person, in the consoles):
    Later milestones add send-only service accounts for the Kitch app
    projects (`kitch-app-30fd7`, `kitch-staging-f359e`) and `CRON_SECRET`.
    Keep the production key out of Preview deploys.
+
+   **Locally**, the push sender loads the Kitch app's service account key by
+   path only: put the JSON in `.secrets/` (git-ignored, listed in
+   `.vercelignore`, never under `lib/` or `assets/`) and set
+   `GOOGLE_APPLICATION_CREDENTIALS` to that path in `.env.local` (see
+   `.env.example`). `npm run fcm:check` then proves the key loads, is not
+   in git, the sources or the web build, and that FCM accepts a dry-run
+   message. It sends nothing.
 4. **cron-job.org** (milestone 5): call `GET /api/cron/dispatch` every minute
    with `Authorization: Bearer <CRON_SECRET>`.
 # kitch-notify

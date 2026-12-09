@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "kitch-notify-dev",
+      "runtimeExecutable": "/usr/bin/env",
+      "runtimeArgs": ["BOOTSTRAP_ADMIN_EMAILS=admin@example.com", "npx", "tsx", "scripts/dev-server.ts"],
+      "port": 8787
+    }
+  ]
+}

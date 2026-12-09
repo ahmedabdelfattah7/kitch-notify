@@ -1,0 +1,10 @@
+{
+  "APP_ENV": "prod",
+  "API_BASE_URL": "/api",
+  "USE_FIREBASE_EMULATORS": false,
+  "FIREBASE_API_KEY": "AIzaSyBsbUF_e16mAXRYRcWWGkKwP5QIFtB3r9E",
+  "FIREBASE_AUTH_DOMAIN": "kitch-notify.firebaseapp.com",
+  "FIREBASE_PROJECT_ID": "kitch-notify",
+  "FIREBASE_APP_ID": "1:157300763960:web:782d8353a4183afce0a5cd",
+  "FIREBASE_MESSAGING_SENDER_ID": "157300763960"
+}

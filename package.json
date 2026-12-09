@@ -1,0 +1,29 @@
+{
+  "name": "kitch-notify-api",
+  "private": true,
+  "description": "Vercel API functions for the Kitch Notify dashboard",
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev:api": "tsx watch scripts/dev-server.ts",
+    "dev:emulators": "firebase emulators:start --only auth,firestore --project demo-kitch-notify",
+    "fcm:check": "tsx scripts/fcm-check.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "firebase-admin": "14.6.0",
+    "hono": "5.0.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@hono/node-server": "2.1.11",
+    "@types/node": "24.19.4",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
+  }
+}

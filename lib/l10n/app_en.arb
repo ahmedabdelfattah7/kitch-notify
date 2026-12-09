@@ -1,0 +1,386 @@
+{
+  "@@locale": "en",
+  "appTitle": "Kitch Notify",
+  "brandName": "Kitch",
+  "brandTagline": "Push notification console",
+  "panelSubtitle": "Marketing",
+  "navOverviewSection": "Overview",
+  "navNotificationsSection": "Notifications",
+  "navSystemSection": "System",
+  "navOverview": "Overview",
+  "navCompose": "New notification",
+  "navScheduled": "Scheduled",
+  "navHistory": "History",
+  "navTemplates": "Templates",
+  "navTeam": "Team",
+  "menuTooltip": "Toggle menu",
+  "languageEnglish": "English",
+  "languageArabic": "Arabic",
+  "logout": "Sign out",
+  "roleAdmin": "Admin",
+  "roleSender": "Sender",
+  "welcomeBack": "Welcome to Kitch Notify",
+  "signInSubtitle": "Send push notifications to Kitch app users in a few clicks.",
+  "loginTitle": "Sign in",
+  "loginSubtitle": "Use your work Google account. Only members of the team list can sign in.",
+  "signInWithGoogle": "Continue with Google",
+  "checkingAccess": "Checking your access…",
+  "noAccessTitle": "No access yet",
+  "noAccessMessage": "{email} isn't on the Kitch Notify team list. Ask an admin to add you, then try again.",
+  "@noAccessMessage": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "accessCheckFailedTitle": "Couldn't check your access",
+  "retry": "Try again",
+  "useAnotherAccount": "Use another account",
+  "errorNetwork": "Can't reach the server. Check your connection and try again.",
+  "errorUnauthorized": "Your session has expired. Please sign in again.",
+  "errorForbidden": "You don't have permission to do that.",
+  "errorServer": "Something went wrong on our side. Please try again in a moment.",
+  "errorUnknown": "Something went wrong. Please try again.",
+  "errorPopupBlocked": "Your browser blocked the sign-in window. Allow pop-ups for this site and try again.",
+  "overviewGreeting": "Hello, {name}",
+  "@overviewGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewIntro": "Compose, schedule and track push notifications for the Kitch app.",
+  "overviewComposeTitle": "Send a notification",
+  "overviewComposeBody": "Write the message, choose what it opens and who receives it.",
+  "overviewScheduledTitle": "Scheduled",
+  "overviewScheduledBody": "See notifications waiting to go out, and cancel them if plans change.",
+  "overviewHistoryTitle": "History",
+  "overviewHistoryBody": "Every notification the team has sent, with who sent it and when.",
+  "comingSoonTitle": "Coming soon",
+  "comingSoonMessage": "This screen is being built and will be available in an upcoming release.",
+  "notFoundTitle": "Page not found",
+  "notFoundMessage": "The page you opened doesn't exist or has moved.",
+  "backToOverview": "Back to overview",
+  "setupNeededTitle": "Setup needed",
+  "setupNeededMessage": "Firebase isn't configured for this build. Fill in config/{env}.json and rebuild.",
+  "@setupNeededMessage": {
+    "placeholders": {
+      "env": {
+        "type": "String"
+      }
+    }
+  },
+  "environmentBadge": "{env} environment",
+  "@environmentBadge": {
+    "placeholders": {
+      "env": {
+        "type": "String"
+      }
+    }
+  },
+  "composeIntro": "Where it opens, what it says, who gets it and when.",
+  "tapTargetTitle": "When tapped, open",
+  "tapTargetSubtitle": "The screen people land on when they tap the notification.",
+  "destinationHome": "Home",
+  "destinationRecipe": "Recipe",
+  "destinationCategory": "Category",
+  "destinationChef": "Chef",
+  "destinationBrand": "Brand",
+  "destinationFavourites": "Favourites",
+  "destinationHomeHelp": "Opens the app's home screen.",
+  "destinationFavouritesHelp": "Opens the user's saved recipes.",
+  "specificRecipe": "A specific recipe",
+  "specificCategory": "A specific category",
+  "specificChef": "A specific chef",
+  "specificBrand": "A specific brand",
+  "allRecipes": "All recipes",
+  "allCategories": "All categories",
+  "allChefs": "All chefs",
+  "allBrands": "All brands",
+  "allRecipesHelp": "Opens the list of all recipes.",
+  "allCategoriesHelp": "Opens the list of all categories.",
+  "allChefsHelp": "Opens the list of all chefs.",
+  "allBrandsHelp": "Opens the list of all brands.",
+  "searchRecipes": "Search recipes",
+  "searchCategories": "Search categories",
+  "searchChefs": "Search chefs",
+  "searchBrands": "Search brands",
+  "searchLanguage": "Search language",
+  "searchTypeMore": "Type at least 2 letters of the recipe name.",
+  "searchNoResults": "No matches. Try another word, or search in the other language.",
+  "searchPopular": "Suggestions",
+  "kitchLoginMissing": "This list comes from the Kitch app's API, and its login isn't set up yet. An admin needs to add it to the server.",
+  "kitchLoginRejected": "gokitch.com refused the Kitch API login. An admin needs to check it on the server.",
+  "contentUnavailable": "Couldn't reach gokitch.com. Try again in a moment.",
+  "contentNotFound": "That item no longer exists on gokitch.com. Pick another one.",
+  "findingTranslation": "Finding the version in the other language…",
+  "translationLookupFailed": "Couldn't look up the other language automatically.",
+  "missingArabic": "No Arabic version found. People using the app in Arabic will get the English one.",
+  "missingEnglish": "No English version found. People using the app in English will get the Arabic one.",
+  "findInArabic": "Find it in Arabic",
+  "findInEnglish": "Find it in English",
+  "changeSelection": "Change",
+  "contentId": "ID {id}",
+  "taxonomyOccasion": "Occasion",
+  "taxonomyCourse": "Course",
+  "taxonomyCuisine": "Cuisine",
+  "taxonomyDietary": "Diet",
+  "taxonomyCookingMethod": "Cooking method",
+  "payloadTitle": "What the app receives",
+  "payloadSubtitle": "The notification's custom data. To test it, paste these keys and values into the Firebase console.",
+  "payloadEmpty": "No custom data, so the app opens its home screen.",
+  "payloadPickFirst": "Pick an item to see its data.",
+  "copyData": "Copy",
+  "dataCopied": "Copied to the clipboard",
+  "@contentId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "audienceAll": "Everyone",
+  "audienceAndroid": "Android",
+  "audienceIos": "iPhone",
+  "audienceTitle": "Audience and timing",
+  "audienceSubtitle": "Who gets it, and when.",
+  "audienceAllHelp": "Everyone with the Kitch app, on Android and iPhone.",
+  "audienceAndroidHelp": "Android phones only. The image shows here.",
+  "audienceIosHelp": "iPhones only. iPhone notifications don't show the image.",
+  "timingTitle": "When",
+  "timingNow": "Now",
+  "timingSchedule": "Later",
+  "yourTimeZone": "Your time ({offset})",
+  "@yourTimeZone": {
+    "placeholders": {
+      "offset": {
+        "type": "String"
+      }
+    }
+  },
+  "sendAtMissing": "Pick a date and time.",
+  "sendAtTooSoon": "Pick a time at least 5 minutes from now.",
+  "sendAtTooFar": "Pick a time within the next 60 days.",
+  "messageTitle": "Title and message",
+  "messageSubtitle": "What people see on their phone.",
+  "fieldTitle": "Title",
+  "fieldTitleHint": "e.g. New recipes this week",
+  "fieldBody": "Message",
+  "fieldBodyHint": "What do you want to tell people?",
+  "fieldImage": "Image link (optional)",
+  "fieldImageHelp": "An https link to a JPG or PNG. Shows on Android only.",
+  "fieldRequired": "Required",
+  "fieldTooLong": "Too long",
+  "titleLongWarning": "Long titles get cut off on most phones.",
+  "bodyLongWarning": "Long messages get cut off on the lock screen.",
+  "imageNotHttps": "Use a link that starts with https://",
+  "imageTooLong": "This link is too long.",
+  "previewTitle": "Preview",
+  "previewTitlePlaceholder": "Your title",
+  "previewBodyPlaceholder": "Your message shows here.",
+  "previewNow": "now",
+  "previewNoImageOnIos": "iPhones don't show the image.",
+  "previewImageFailed": "Couldn't load this image",
+  "platformAndroid": "Android",
+  "platformIos": "iPhone",
+  "testModeBanner": "Test mode: Firebase checks each notification but doesn't deliver it, so nothing reaches phones. Real sending is switched on in the server settings.",
+  "pushNotReadyBanner": "Sending isn't set up on the server yet, so notifications can't be sent or scheduled. You can still write them and save templates.",
+  "composeLoadFailed": "Couldn't load that notification or template. You can start from a blank form.",
+  "problemsIntro": "Before sending:",
+  "problemTarget": "Choose what the notification opens.",
+  "problemTitle": "Add a title.",
+  "problemBody": "Write a message.",
+  "problemImage": "Fix the image link, or clear it.",
+  "problemSendAt": "Pick a send time at least 5 minutes ahead and within 60 days.",
+  "sendNow": "Send now",
+  "schedule": "Schedule",
+  "sendTest": "Send test",
+  "saveAsTemplate": "Save as template",
+  "saveTemplate": "Save template",
+  "cancel": "Cancel",
+  "save": "Save",
+  "delete": "Delete",
+  "remove": "Remove",
+  "refresh": "Refresh",
+  "loadMore": "Load more",
+  "seeAll": "See all",
+  "seeDetails": "See details",
+  "confirmSendTitle": "Send this notification now?",
+  "confirmScheduleTitle": "Schedule this notification?",
+  "confirmLiveWarning": "This goes to real people's phones and can't be taken back once sent.",
+  "confirmDryRunNote": "Test mode: Firebase checks this notification but doesn't deliver it. No phone will show it.",
+  "summaryAudience": "Audience",
+  "summaryOpens": "Opens",
+  "summaryWhen": "When",
+  "testSendTitle": "Send a test",
+  "testToDebugBuilds": "Debug builds of the Kitch app",
+  "testToDebugBuildsHelp": "Every phone running a debug build gets it (the kitch-testing topic).",
+  "testToDevice": "One device",
+  "testToDeviceHelp": "Paste the phone's FCM token.",
+  "deviceTokenLabel": "Device FCM token",
+  "deviceTokenInvalid": "That doesn't look like an FCM token.",
+  "testSentTopic": "Test sent to debug builds.",
+  "testSentDevice": "Test sent to the device.",
+  "testSentDryRun": "Firebase accepted the test, but test mode is on, so no phone received it.",
+  "saveTemplateTitle": "Save as template",
+  "templateNameLabel": "Template name",
+  "templateNameHint": "e.g. Weekly recipes",
+  "templateOverwrite": "Replace “{name}”",
+  "@templateOverwrite": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "templateSaved": "Saved template “{name}”.",
+  "@templateSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "resultSentTitle": "Sent",
+  "resultSentBody": "It's on its way to phones. Delivery can take a few minutes.",
+  "resultDryRunTitle": "Checked (test mode)",
+  "resultDryRunBody": "Firebase accepted it, but test mode is on, so no phone received it. It's in History.",
+  "resultScheduledTitle": "Scheduled",
+  "resultScheduledBody": "It goes out on {time}. Until then you can cancel it from Scheduled.",
+  "@resultScheduledBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "resultFailedTitle": "Not sent",
+  "writeAnother": "Write another",
+  "backToEditing": "Back to editing",
+  "statusScheduled": "Scheduled",
+  "statusSending": "Sending",
+  "statusSent": "Sent",
+  "statusFailed": "Failed",
+  "statusCancelled": "Cancelled",
+  "testModeShort": "Test mode",
+  "sendsAt": "Sends {time}",
+  "@sendsAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "byPerson": "by {name}",
+  "@byPerson": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "errorDuplicateCampaign": "This notification was already recorded. Check History.",
+  "errorRateLimited": "You've sent 20 notifications in the last hour. Wait a little and try again.",
+  "errorPushNotConfigured": "Sending isn't set up on the server yet.",
+  "errorPayloadTooLarge": "The notification is too big. Shorten the title or message.",
+  "errorTokenNotRegistered": "That device token isn't registered any more. Get a fresh one from the app.",
+  "errorPushFailed": "Firebase didn't accept the notification. Try again in a minute.",
+  "errorNotScheduled": "It's no longer scheduled: it was already sent or cancelled.",
+  "errorCannotRemoveSelf": "You can't remove yourself.",
+  "errorBootstrapAdmin": "This admin is set in the server settings and can't be changed here.",
+  "errorNotFound": "It doesn't exist any more.",
+  "errorInvalidRequest": "Something in the form isn't valid. Check the fields and try again.",
+  "historyIntro": "Every notification the team has sent or scheduled, newest first.",
+  "historyEmpty": "No notifications yet.",
+  "scheduledIntro": "Notifications waiting to go out, soonest first.",
+  "scheduledEmpty": "Nothing scheduled.",
+  "cancelCampaign": "Cancel sending",
+  "cancelCampaignTitle": "Cancel this notification?",
+  "cancelCampaignBody": "“{title}” won't go out on {time}. You can't undo this, but you can duplicate it later.",
+  "@cancelCampaignBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "keepScheduled": "Keep it",
+  "campaignCancelled": "Cancelled. It won't be sent.",
+  "backToHistory": "History",
+  "duplicate": "Duplicate",
+  "detailCreated": "Created",
+  "detailCreatedBy": "Created by",
+  "detailScheduledFor": "Scheduled for",
+  "detailSentAt": "Sent",
+  "detailCancelledAt": "Cancelled",
+  "detailCancelledBy": "Cancelled by",
+  "detailMode": "Mode",
+  "detailMessageId": "Firebase message ID",
+  "modeLive": "Live: delivered to phones",
+  "modeDryRun": "Test mode: checked, not delivered",
+  "templatesIntro": "Saved notifications the team starts from.",
+  "templatesEmpty": "No templates yet. Save one from New notification.",
+  "templateNoText": "No title yet",
+  "useTemplate": "Use",
+  "updatedBy": "{name}, {time}",
+  "@updatedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteTemplateTitle": "Delete this template?",
+  "deleteTemplateBody": "“{name}” will be deleted for the whole team.",
+  "@deleteTemplateBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "templateDeleted": "Template deleted.",
+  "teamIntro": "Who can sign in to Kitch Notify. Only admins see this page.",
+  "addMemberTitle": "Add someone",
+  "addMemberHelp": "They sign in with this Google account. Senders send notifications; admins also manage this list.",
+  "memberEmail": "Google account email",
+  "memberEmailInvalid": "Enter an email address.",
+  "memberNameOptional": "Name (optional)",
+  "addMember": "Add",
+  "memberSaved": "Saved. They can sign in now.",
+  "memberRoleChanged": "Role changed.",
+  "memberRemoved": "Removed from the team.",
+  "memberYou": "{name} (you)",
+  "@memberYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "memberBootstrap": "Admin from the server settings; can't be changed here.",
+  "removeMemberTitle": "Remove from the team?",
+  "removeMemberBody": "{email} won't be able to sign in any more.",
+  "@removeMemberBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "statSentThisWeek": "Sent in the last 7 days",
+  "statScheduled": "Scheduled",
+  "statNext": "Next to go out",
+  "statNothingScheduled": "Nothing scheduled",
+  "overviewRecentTitle": "Latest notifications",
+  "overviewTemplatesTitle": "Templates",
+  "overviewTemplatesBody": "Start from a saved notification instead of a blank one."
+}
