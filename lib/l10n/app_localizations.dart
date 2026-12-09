@@ -392,6 +392,18 @@ abstract class AppLocalizations {
   /// **'Back to overview'**
   String get backToOverview;
 
+  /// No description provided for @startupFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Kitch Notify couldn\'t start'**
+  String get startupFailedTitle;
+
+  /// No description provided for @startupFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Something stopped it from loading, such as a browser extension or a network filter. Reload the page; if it keeps happening, tell the team.'**
+  String get startupFailedMessage;
+
   /// No description provided for @setupNeededTitle.
   ///
   /// In en, this message translates to:
@@ -1064,6 +1076,30 @@ abstract class AppLocalizations {
   /// **'Remove'**
   String get remove;
 
+  /// No description provided for @removeNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String removeNamed(String name);
+
+  /// No description provided for @deleteNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}'**
+  String deleteNamed(String name);
+
+  /// No description provided for @memberRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get memberRole;
+
+  /// No description provided for @memberRoleOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Role for {name}'**
+  String memberRoleOf(String name);
+
   /// No description provided for @refresh.
   ///
   /// In en, this message translates to:
@@ -1369,6 +1405,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can\'t remove yourself.'**
   String get errorCannotRemoveSelf;
+
+  /// No description provided for @errorCannotChangeSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t change your own role. Ask another admin.'**
+  String get errorCannotChangeSelf;
+
+  /// No description provided for @errorInterrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending stopped before the result was saved, so it may or may not have gone out. Check Firebase\'s Messaging reports before sending it again.'**
+  String get errorInterrupted;
 
   /// No description provided for @errorBootstrapAdmin.
   ///

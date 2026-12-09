@@ -32,6 +32,14 @@ void main() {
   );
 
   blocTest<SessionCubit, SessionState>(
+    'an auth stream error signs out instead of waiting for good',
+    build: build,
+    act: (_) => auth.emitError(StateError('auth unavailable')),
+    expect: () => [isA<SessionSignedOut>()],
+    errors: () => [isA<StateError>()],
+  );
+
+  blocTest<SessionCubit, SessionState>(
     'checks a signed-in user and lets a member in',
     build: build,
     act: (_) => auth.emit(sara),

@@ -30,6 +30,11 @@ abstract interface class CampaignRepository {
   /// Stops a scheduled campaign from going out.
   Future<Result<Campaign>> cancel(String id);
 
+  /// Fires after this app creates or cancels a campaign (whatever the
+  /// result), so screens that show campaigns can refresh. Sends by the
+  /// server's own timer don't fire it.
+  Stream<void> get changes;
+
   Future<Result<OverviewStats>> overview();
 }
 
@@ -46,6 +51,10 @@ abstract interface class TemplateRepository {
   Future<Result<NotificationTemplate>> update(TemplateDraft draft);
 
   Future<Result<void>> delete(String id);
+
+  /// Fires after this app saves or deletes a template, so the template list
+  /// can refresh.
+  Stream<void> get changes;
 }
 
 /// The team allowlist (admins only).

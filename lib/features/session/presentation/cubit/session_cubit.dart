@@ -19,7 +19,16 @@ export 'session_state.dart';
 final class SessionCubit extends Cubit<SessionState> {
   SessionCubit({required this._auth, required this._members})
     : super(const SessionUnknown()) {
-    _subscription = _auth.authStateChanges().listen(_onAuthUser);
+    _subscription = _auth.authStateChanges().listen(
+      _onAuthUser,
+      // Without this an auth error would leave the loading screen up for
+      // good; signed out shows the sign-in button instead.
+      onError: (Object error, StackTrace stackTrace) {
+        _generation++;
+        addError(error, stackTrace);
+        emit(const SessionSignedOut());
+      },
+    );
   }
 
   final AuthRepository _auth;

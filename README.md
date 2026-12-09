@@ -79,6 +79,13 @@ Vercel runs `scripts/vercel-build.sh`, which installs Flutter 3.50.1 and
 builds with `config/prod.json` for production or `config/preview.json` for
 preview deploys.
 
+Vercel's Node runtime refuses `require()` of an ES module, so a package that
+does that crashes the API on startup (`FUNCTION_INVOCATION_FAILED` on every
+route). `jwks-rsa`, which Firebase Admin uses, requires `jose`, so
+`package.json` overrides its `jose` to 5.x, which still ships CommonJS.
+`test/api/vercel-runtime.test.ts` loads the API's packages the same way and
+fails if a dependency update brings the problem back.
+
 One-time setup (done by a person, in the consoles):
 
 1. **Firebase project `kitch-notify`** (Spark plan): enable Authentication →

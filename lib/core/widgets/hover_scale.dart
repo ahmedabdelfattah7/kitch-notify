@@ -36,8 +36,10 @@ class HoverScale extends StatefulWidget {
 class _HoverScaleState extends State<HoverScale> {
   bool _hovered = false;
 
+  // Tracks the pointer even while disabled, so the widget doesn't stay
+  // enlarged when it is disabled under the pointer and the pointer leaves.
   void _setHovered(bool value) {
-    if (!widget.enabled || _hovered == value) return;
+    if (_hovered == value) return;
     setState(() => _hovered = value);
   }
 
@@ -48,7 +50,7 @@ class _HoverScaleState extends State<HoverScale> {
       onEnter: (_) => _setHovered(true),
       onExit: (_) => _setHovered(false),
       child: AnimatedScale(
-        scale: _hovered ? widget.scale : 1.0,
+        scale: widget.enabled && _hovered ? widget.scale : 1.0,
         duration: widget.duration,
         curve: Curves.easeOut,
         child: widget.child,

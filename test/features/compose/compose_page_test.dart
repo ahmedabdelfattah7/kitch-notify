@@ -23,6 +23,19 @@ const readyToSend = Member(
   push: PushStatus(ready: true),
 );
 
+const sendingLive = Member(
+  email: 'sara@gokitch.com',
+  name: 'Sara Ali',
+  role: MemberRole.sender,
+  push: PushStatus(live: true, ready: true),
+);
+
+const dryRunNote =
+    "Test mode: Firebase checks this notification but doesn't deliver it. "
+    'No phone will show it.';
+const liveWarning =
+    "This goes to real people's phones and can't be taken back once sent.";
+
 final class ComposeHarness {
   ComposeHarness(this.content, this.campaigns, this.templates);
 
@@ -206,7 +219,8 @@ void main() {
     await tester.tap(find.text('Send now'));
     await tester.pumpAndSettle();
     expect(find.text('Send this notification now?'), findsOneWidget);
-    expect(find.textContaining('Test mode'), findsWidgets);
+    expect(inDialog(dryRunNote), findsOneWidget);
+    expect(inDialog(liveWarning), findsNothing);
 
     await tester.tap(inDialog('Send now'));
     await tester.pumpAndSettle();
@@ -222,6 +236,22 @@ void main() {
     await tester.pumpAndSettle();
     final title = tester.widget<TextField>(field('Title'));
     expect(title.controller!.text, isEmpty);
+  });
+
+  testWidgets('a live send warns that it reaches real phones', (tester) async {
+    final harness = await pumpCompose(tester, member: sendingLive);
+    await writeMessage(tester);
+    expect(find.textContaining('Test mode'), findsNothing);
+
+    await tester.tap(find.text('Send now'));
+    await tester.pumpAndSettle();
+
+    expect(inDialog(liveWarning), findsOneWidget);
+    expect(inDialog(dryRunNote), findsNothing);
+
+    await tester.tap(inDialog('Send now'));
+    await tester.pumpAndSettle();
+    expect(harness.campaigns.created, hasLength(1));
   });
 
   testWidgets('cancelling the confirmation sends nothing', (tester) async {

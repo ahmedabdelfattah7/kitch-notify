@@ -57,10 +57,15 @@ class ComposeCubit extends Cubit<ComposeState> {
   }
 
   /// Sends now, or schedules. Call after [checkReady] and the user's
-  /// confirmation.
+  /// confirmation. If the form stopped being ready in between (the send time
+  /// came too close while the dialog was open), this fails with the reason
+  /// rather than doing nothing.
   Future<void> submit(TapTarget target, {required bool targetComplete}) async {
     if (state.isSubmitting) return;
-    if (!checkReady(targetComplete: targetComplete)) return;
+    if (!checkReady(targetComplete: targetComplete)) {
+      emit(state.copyWith(submit: SubmitFailed(_notReady())));
+      return;
+    }
     emit(state.copyWith(submit: const Submitting()));
     final result = await _campaigns.create(
       CampaignDraft(
@@ -189,10 +194,14 @@ class ComposeCubit extends Cubit<ComposeState> {
     ),
   );
 
-  /// Dismisses a finished test send or template save.
-  void clearSideResults() => emit(
-    state.copyWith(test: const SideIdle(), templateSave: const SideIdle()),
-  );
+  /// Dismisses a finished test send. Leaves a template save alone, which may
+  /// still be running.
+  void clearTestResult() => emit(state.copyWith(test: const SideIdle()));
+
+  /// Dismisses a finished template save. Leaves a test send alone, which may
+  /// still be running.
+  void clearTemplateSaveResult() =>
+      emit(state.copyWith(templateSave: const SideIdle()));
 
   /// Back to editing after a failed or finished submit. A recorded
   /// campaign gets a fresh id, so the next send is a new one.
@@ -223,6 +232,16 @@ class ComposeCubit extends Cubit<ComposeState> {
       restored: target,
       restoreCount: state.restoreCount + 1,
     ),
+  );
+
+  /// Why the form can't be sent, in the API's terms.
+  Failure _notReady() => Failure(
+    FailureKind.validation,
+    code: switch (state.sendAtError(_now())) {
+      SendAtError.tooSoon => 'send_at_too_soon',
+      SendAtError.tooFar => 'send_at_too_far',
+      _ => 'invalid_request',
+    },
   );
 
   /// The next round quarter hour at least [scheduleMinLead] ahead.

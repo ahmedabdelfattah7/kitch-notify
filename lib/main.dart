@@ -31,17 +31,29 @@ Future<void> main() async {
     return;
   }
 
-  await Firebase.initializeApp(options: config.toFirebaseOptions());
-  final firebaseAuth = FirebaseAuth.instance;
-  if (config.useFirebaseEmulators) {
-    await firebaseAuth.useAuthEmulator('localhost', 9099);
-  }
+  try {
+    await Firebase.initializeApp(options: config.toFirebaseOptions());
+    final firebaseAuth = FirebaseAuth.instance;
+    if (config.useFirebaseEmulators) {
+      await firebaseAuth.useAuthEmulator('localhost', 9099);
+    }
 
-  configureDependencies(
-    config: config,
-    prefs: await SharedPreferences.getInstance(),
-    firebaseAuth: firebaseAuth,
-  );
+    configureDependencies(
+      config: config,
+      prefs: await SharedPreferences.getInstance(),
+      firebaseAuth: firebaseAuth,
+    );
+  } on Object catch (error, stackTrace) {
+    // The app's boundary: a blocked Firebase script or unavailable storage
+    // gets a message, not a blank tab.
+    developer.log(
+      'Startup failed',
+      error: kDebugMode ? error : error.runtimeType,
+      stackTrace: kDebugMode ? stackTrace : null,
+    );
+    runApp(const StartupFailedApp());
+    return;
+  }
 
   runApp(
     KitchNotifyApp(

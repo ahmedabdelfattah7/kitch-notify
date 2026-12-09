@@ -76,12 +76,15 @@ describe('members', () => {
     expect(members['omar@gokitch.com']).toBeUndefined();
   });
 
-  it('refuses removing yourself and changing bootstrap admins', async () => {
+  it('refuses removing or demoting yourself and changing bootstrap admins', async () => {
     const { deps } = team();
     const app = createApp(deps);
     const self = await app.request('/api/members/sara@gokitch.com', json('DELETE'));
     expect(self.status).toBe(409);
     expect(await self.json()).toEqual({ error: 'cannot_remove_self' });
+    const demote = await app.request('/api/members/sara@gokitch.com', json('PUT', { role: 'sender' }));
+    expect(demote.status).toBe(409);
+    expect(await demote.json()).toEqual({ error: 'cannot_change_self' });
     const boot = await app.request('/api/members/owner@gokitch.com', json('PUT', { role: 'sender' }));
     expect(boot.status).toBe(409);
     expect(await boot.json()).toEqual({ error: 'bootstrap_admin' });

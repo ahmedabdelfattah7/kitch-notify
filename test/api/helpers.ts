@@ -104,6 +104,9 @@ export function memoryCampaigns(): CampaignStore & { docs: Map<string, CampaignR
     async scheduled() {
       return all().filter((c) => c.status === 'scheduled');
     },
+    async sending() {
+      return all().filter((c) => c.status === 'sending');
+    },
     async createdSince(since) {
       return all().filter((c) => c.createdAt >= since);
     },

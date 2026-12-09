@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
@@ -27,7 +29,8 @@ void _showSnackbar(
         behavior: SnackBarBehavior.floating,
         backgroundColor: Colors.white,
         elevation: 4,
-        margin: const EdgeInsets.all(16),
+        // One short line: bounded on wide windows, a gutter on narrow ones.
+        width: math.min(480, MediaQuery.sizeOf(context).width - 32),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(10),
           side: const BorderSide(color: AppColors.border),

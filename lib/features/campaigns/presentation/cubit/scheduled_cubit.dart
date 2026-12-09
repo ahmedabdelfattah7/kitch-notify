@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/bloc/load_state.dart';
@@ -27,25 +29,40 @@ final class ScheduledState {
   final int noticeId;
 }
 
-/// Notifications waiting to go out, soonest first.
+/// Notifications waiting to go out, soonest first. Refreshes in place when
+/// this app creates or cancels a campaign, since the page stays alive in its
+/// tab.
 class ScheduledCubit extends Cubit<ScheduledState> {
-  ScheduledCubit(this._repository) : super(const ScheduledState());
+  ScheduledCubit(this._repository) : super(const ScheduledState()) {
+    _changes = _repository.changes.listen((_) => unawaited(refresh()));
+  }
 
   final CampaignRepository _repository;
+  late final StreamSubscription<void> _changes;
 
+  /// Bumped on every fetch so an older response can't overwrite a newer one.
+  int _generation = 0;
+
+  /// Loads (or reloads) behind a spinner.
   Future<void> load() async {
-    emit(ScheduledState(noticeId: state.noticeId));
+    emit(_with(items: const Loading()));
+    await refresh();
+  }
+
+  /// Reloads in place: the list on screen stays until the new one arrives,
+  /// and stays if it can't be fetched.
+  Future<void> refresh() async {
+    final generation = ++_generation;
     final result = await _repository.scheduled();
-    if (isClosed) return;
-    emit(
-      ScheduledState(
-        noticeId: state.noticeId,
-        items: switch (result) {
-          Success(:final value) => Loaded(value),
-          FailureResult(:final failure) => LoadFailed(failure),
-        },
-      ),
-    );
+    if (isClosed || generation != _generation) return;
+    switch (result) {
+      case Success(:final value):
+        emit(_with(items: Loaded(value)));
+      case FailureResult(:final failure):
+        if (state.items is! Loaded<List<Campaign>>) {
+          emit(_with(items: LoadFailed(failure)));
+        }
+    }
   }
 
   Future<void> cancel(String id) async {
@@ -53,7 +70,6 @@ class ScheduledCubit extends Cubit<ScheduledState> {
     emit(_with(cancelling: {...state.cancelling, id}));
     final result = await _repository.cancel(id);
     if (isClosed) return;
-    final cancelling = {...state.cancelling}..remove(id);
     switch (result) {
       case Success(:final value):
         final items = switch (state.items) {
@@ -66,16 +82,24 @@ class ScheduledCubit extends Cubit<ScheduledState> {
         emit(
           ScheduledState(
             items: items,
-            cancelling: cancelling,
+            cancelling: {...state.cancelling}..remove(id),
             cancelled: value,
             noticeId: state.noticeId + 1,
           ),
         );
       case FailureResult(:final failure):
+        // Sent or cancelled in the meantime: show the list as it is now.
+        final fresh = failure.kind == FailureKind.conflict
+            ? await _repository.scheduled()
+            : null;
+        if (isClosed) return;
         emit(
           ScheduledState(
-            items: state.items,
-            cancelling: cancelling,
+            items: switch (fresh) {
+              Success(:final value) => Loaded(value),
+              _ => state.items,
+            },
+            cancelling: {...state.cancelling}..remove(id),
             cancelFailure: failure,
             noticeId: state.noticeId + 1,
           ),
@@ -83,9 +107,20 @@ class ScheduledCubit extends Cubit<ScheduledState> {
     }
   }
 
-  ScheduledState _with({required Set<String> cancelling}) => ScheduledState(
-    items: state.items,
-    cancelling: cancelling,
+  @override
+  Future<void> close() async {
+    await _changes.cancel();
+    return super.close();
+  }
+
+  /// The current state with [items] or [cancelling] replaced; the last
+  /// notice is not repeated.
+  ScheduledState _with({
+    Load<List<Campaign>>? items,
+    Set<String>? cancelling,
+  }) => ScheduledState(
+    items: items ?? state.items,
+    cancelling: cancelling ?? state.cancelling,
     noticeId: state.noticeId,
   );
 }

@@ -27,34 +27,39 @@ class AppPrimaryButton extends StatelessWidget {
       enabled: enabled,
       child: SizedBox(
         width: width ?? double.infinity,
-        height: 50,
-        child: ElevatedButton(
-          onPressed: enabled ? onPressed : null,
-          child: isLoading
-              ? const SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.4,
-                    color: Colors.white,
-                  ),
-                )
-              : Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (icon != null) ...[
-                      Icon(icon, size: 18),
-                      const SizedBox(width: 8),
-                    ],
-                    Flexible(
-                      child: Text(
-                        label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+        // A minimum, not a fixed height, so large text sizes aren't clipped.
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 50),
+          child: ElevatedButton(
+            onPressed: enabled ? onPressed : null,
+            child: isLoading
+                ? SizedBox(
+                    width: 20,
+                    height: 20,
+                    // Keeps the button's name while busy.
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.4,
+                      color: Colors.white,
+                      semanticsLabel: label,
                     ),
-                  ],
-                ),
+                  )
+                : Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (icon != null) ...[
+                        Icon(icon, size: 18),
+                        const SizedBox(width: 8),
+                      ],
+                      Flexible(
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+          ),
         ),
       ),
     );

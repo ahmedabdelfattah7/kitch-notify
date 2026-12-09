@@ -72,6 +72,7 @@ class PickedContentCard extends StatelessWidget {
             const SizedBox(height: 16),
             for (final language in ContentLanguage.values) ...[
               _LanguageRow(
+                language: language,
                 label: l10n.languageName(language),
                 item: state.pickIn(language),
                 finding: state.pairing == PairingStatus.finding,
@@ -87,11 +88,13 @@ class PickedContentCard extends StatelessWidget {
 
 class _LanguageRow extends StatelessWidget {
   const _LanguageRow({
+    required this.language,
     required this.label,
     required this.item,
     required this.finding,
   });
 
+  final ContentLanguage language;
   final String label;
   final ContentItem? item;
   final bool finding;
@@ -111,7 +114,15 @@ class _LanguageRow extends StatelessWidget {
         children: [
           const Icon(Icons.check_circle, color: AppColors.success, size: 18),
           const SizedBox(width: 8),
-          Flexible(child: Text(item.title, overflow: TextOverflow.ellipsis)),
+          Flexible(
+            child: Text(
+              item.title,
+              textDirection: language == ContentLanguage.ar
+                  ? TextDirection.rtl
+                  : TextDirection.ltr,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
           const SizedBox(width: 8),
           Text(l10n.contentId(item.id), style: muted),
         ],
@@ -128,9 +139,16 @@ class _LanguageRow extends StatelessWidget {
         ],
       );
     } else {
-      value = const Align(
+      value = Align(
         alignment: AlignmentDirectional.centerStart,
-        child: Icon(Icons.error_outline, color: AppColors.warning, size: 18),
+        child: Icon(
+          Icons.error_outline,
+          color: AppColors.warning,
+          size: 18,
+          semanticLabel: language == ContentLanguage.ar
+              ? l10n.missingArabic
+              : l10n.missingEnglish,
+        ),
       );
     }
 

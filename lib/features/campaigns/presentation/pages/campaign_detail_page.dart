@@ -3,8 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/bloc/load_state.dart';
+import '../../../../core/constants/breakpoints.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/util/text_direction.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../compose/presentation/widgets/notification_preview.dart';
@@ -127,11 +129,13 @@ class _Details extends StatelessWidget {
             const SizedBox(height: 16),
             SelectableText(
               campaign.content.title,
+              textDirection: textDirectionOf(campaign.content.title),
               style: theme.textTheme.headlineSmall,
             ),
             const SizedBox(height: 8),
             SelectableText(
               campaign.content.body,
+              textDirection: textDirectionOf(campaign.content.body),
               style: theme.textTheme.bodyLarge?.copyWith(
                 color: AppColors.textSecondary,
               ),
@@ -218,7 +222,8 @@ class _Details extends StatelessWidget {
     );
 
     return LayoutBuilder(
-      builder: (context, constraints) => constraints.maxWidth >= 900
+      builder: (context, constraints) =>
+          constraints.maxWidth >= Breakpoints.detailSidePreview
           ? Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

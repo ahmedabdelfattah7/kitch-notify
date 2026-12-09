@@ -173,6 +173,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backToOverview => 'Back to overview';
 
   @override
+  String get startupFailedTitle => 'Kitch Notify couldn\'t start';
+
+  @override
+  String get startupFailedMessage =>
+      'Something stopped it from loading, such as a browser extension or a network filter. Reload the page; if it keeps happening, tell the team.';
+
+  @override
   String get setupNeededTitle => 'Setup needed';
 
   @override
@@ -537,6 +544,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get remove => 'Remove';
 
   @override
+  String removeNamed(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String deleteNamed(String name) {
+    return 'Delete $name';
+  }
+
+  @override
+  String get memberRole => 'Role';
+
+  @override
+  String memberRoleOf(String name) {
+    return 'Role for $name';
+  }
+
+  @override
   String get refresh => 'Refresh';
 
   @override
@@ -711,6 +736,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorCannotRemoveSelf => 'You can\'t remove yourself.';
+
+  @override
+  String get errorCannotChangeSelf =>
+      'You can\'t change your own role. Ask another admin.';
+
+  @override
+  String get errorInterrupted =>
+      'Sending stopped before the result was saved, so it may or may not have gone out. Check Firebase\'s Messaging reports before sending it again.';
 
   @override
   String get errorBootstrapAdmin =>

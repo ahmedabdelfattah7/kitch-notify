@@ -103,7 +103,8 @@ export function fitsFcmLimit(message: Message): boolean {
 
 /**
  * Sends a campaign that is already marked `sending`, then records the
- * outcome. Never throws for a failed send: the campaign becomes `failed`.
+ * outcome. Never throws: a failed send makes the campaign `failed`, and the
+ * caller gets the real outcome even if recording it fails.
  */
 export async function deliver(deps: AppDeps, campaign: CampaignRecord): Promise<CampaignRecord> {
   let patch: Partial<CampaignRecord>;
@@ -113,9 +114,32 @@ export async function deliver(deps: AppDeps, campaign: CampaignRecord): Promise<
   } catch (err) {
     patch = { status: 'failed', error: pushErrorCode(err) };
   }
-  await deps.campaigns.update(campaign.id, patch);
+  await recordOutcome(deps, campaign.id, patch);
   return { ...campaign, ...patch };
 }
+
+/**
+ * Stores a send's outcome, trying twice. If both tries fail the campaign
+ * stays `sending` until the cron marks it `interrupted`; a push that went out
+ * is still reported as sent.
+ */
+async function recordOutcome(
+  deps: AppDeps,
+  id: string,
+  patch: Partial<CampaignRecord>,
+): Promise<void> {
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      await deps.campaigns.update(id, patch);
+      return;
+    } catch (err) {
+      if (attempt === 2) console.error('[campaigns] outcome not recorded:', id, errorName(err));
+    }
+  }
+}
+
+/** An error's class name only: messages can carry stored data. */
+export const errorName = (err: unknown): string => (err instanceof Error ? err.name : 'unknown');
 
 export function encodeCursor(cursor: HistoryCursor): string {
   return Buffer.from(JSON.stringify([cursor.createdAt, cursor.id]), 'utf8').toString('base64url');

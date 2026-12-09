@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/util/text_direction.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../campaigns/domain/entities/campaign.dart';
 import '../../../campaigns/domain/entities/notification_template.dart';
@@ -22,6 +23,8 @@ Future<bool> confirmSend(
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
+      // Long messages scroll instead of being clipped on short windows.
+      scrollable: true,
       title: Text(
         sendAt == null ? l10n.confirmSendTitle : l10n.confirmScheduleTitle,
       ),
@@ -52,9 +55,17 @@ Future<bool> confirmSend(
                   : formatDateTime(context, sendAt),
             ),
             const Divider(height: 24),
-            Text(content.title, style: theme.textTheme.titleSmall),
+            Text(
+              content.title,
+              textDirection: textDirectionOf(content.title),
+              style: theme.textTheme.titleSmall,
+            ),
             const SizedBox(height: 4),
-            Text(content.body, style: theme.textTheme.bodyMedium),
+            Text(
+              content.body,
+              textDirection: textDirectionOf(content.body),
+              style: theme.textTheme.bodyMedium,
+            ),
           ],
         ),
       ),
@@ -114,6 +125,8 @@ class _TestDestinationDialogState extends State<_TestDestinationDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return AlertDialog(
+      // Long messages scroll instead of being clipped on short windows.
+      scrollable: true,
       title: Text(l10n.testSendTitle),
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 460),
@@ -140,6 +153,8 @@ class _TestDestinationDialogState extends State<_TestDestinationDialog> {
                 TextField(
                   controller: _token,
                   autofocus: true,
+                  // A token is Latin-only: left to right in Arabic too.
+                  textDirection: TextDirection.ltr,
                   autocorrect: false,
                   enableSuggestions: false,
                   maxLines: 3,

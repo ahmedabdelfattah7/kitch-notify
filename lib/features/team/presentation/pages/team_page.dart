@@ -165,6 +165,8 @@ class _AddMemberCardState extends State<_AddMemberCard> {
                     child: TextFormField(
                       controller: _email,
                       keyboardType: TextInputType.emailAddress,
+                      // An address is Latin-only: left to right in Arabic too.
+                      textDirection: TextDirection.ltr,
                       autocorrect: false,
                       textInputAction: TextInputAction.next,
                       maxLength: 254,
@@ -192,6 +194,7 @@ class _AddMemberCardState extends State<_AddMemberCard> {
                     ),
                   ),
                   _RolePicker(
+                    label: l10n.memberRole,
                     value: _role,
                     onChanged: (role) => setState(() => _role = role),
                   ),
@@ -216,28 +219,40 @@ class _AddMemberCardState extends State<_AddMemberCard> {
 }
 
 class _RolePicker extends StatelessWidget {
-  const _RolePicker({required this.value, required this.onChanged});
+  const _RolePicker({
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
 
+  /// What screen readers call it: "Role", or "Role for Sara" in a row.
+  final String label;
   final MemberRole value;
   final ValueChanged<MemberRole>? onChanged;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return DropdownButton<MemberRole>(
-      value: value,
-      onChanged: onChanged == null
-          ? null
-          : (role) {
-              if (role != null) onChanged!(role);
-            },
-      items: [
-        DropdownMenuItem(
-          value: MemberRole.sender,
-          child: Text(l10n.roleSender),
-        ),
-        DropdownMenuItem(value: MemberRole.admin, child: Text(l10n.roleAdmin)),
-      ],
+    return Semantics(
+      label: label,
+      child: DropdownButton<MemberRole>(
+        value: value,
+        onChanged: onChanged == null
+            ? null
+            : (role) {
+                if (role != null) onChanged!(role);
+              },
+        items: [
+          DropdownMenuItem(
+            value: MemberRole.sender,
+            child: Text(l10n.roleSender),
+          ),
+          DropdownMenuItem(
+            value: MemberRole.admin,
+            child: Text(l10n.roleAdmin),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -331,15 +346,18 @@ class _MemberTile extends StatelessWidget {
             )
           else ...[
             _RolePicker(
+              label: l10n.memberRoleOf(member.name ?? member.email),
               value: member.role,
-              onChanged: locked
+              // Like removing yourself, the API refuses it (cannot_change_self).
+              onChanged: locked || isMe
                   ? null
                   : (role) =>
                         context.read<TeamCubit>().changeRole(member, role),
             ),
             const SizedBox(width: 8),
             IconButton(
-              tooltip: locked || isMe ? null : l10n.remove,
+              // Named even while disabled, so it isn't announced blank.
+              tooltip: l10n.removeNamed(member.name ?? member.email),
               onPressed: locked || isMe ? null : () => _confirmRemove(context),
               icon: const Icon(Icons.person_remove_outlined),
             ),

@@ -112,9 +112,12 @@ class _CancelButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     if (busy) {
-      return const SizedBox.square(
+      return SizedBox.square(
         dimension: 20,
-        child: CircularProgressIndicator(strokeWidth: 2),
+        child: CircularProgressIndicator(
+          strokeWidth: 2,
+          semanticsLabel: l10n.cancelCampaign,
+        ),
       );
     }
     return TextButton(

@@ -54,6 +54,7 @@ type Campaign = {
   sentAt: string | null;
   messageId: string | null;     // FCM's id once sent
   error: string | null;         // a code, e.g. push_failed, when status is failed
+                                // (interrupted: cut off before the outcome was saved)
   cancelledAt: string | null;
   cancelledBy: Person | null;
 };
@@ -154,16 +155,19 @@ Scheduled to cancelled, in a transaction. 404 `not_found`, 409
 ### Members
 
 Admins only (403 `forbidden` for senders). `:email` is URL-encoded and
-lower-cased; 400 `invalid_request` when it isn't an email. `DELETE` of
-yourself is 409 `cannot_remove_self`; `PUT`/`DELETE` of a bootstrap admin is
-409 `bootstrap_admin`.
+lower-cased; 400 `invalid_request` when it isn't an email. `PUT` of yourself
+is 409 `cannot_change_self` and `DELETE` of yourself 409 `cannot_remove_self`;
+`PUT`/`DELETE` of a bootstrap admin is 409 `bootstrap_admin`.
 
 ### Cron dispatch
 
 Called every minute by an external timer (see `docs/PLAN.md`). Claims each
 due scheduled campaign (`sendAt <= now`) by moving it `scheduled -> sending`
 in a transaction, so two overlapping ticks never send twice, then sends and
-marks it `sent` or `failed`. 401 `unauthorized` for a wrong secret, 503
+marks it `sent` or `failed`. Before that, campaigns still `sending` 10 minutes
+after their send time (or creation, for send-now) are marked `failed` with
+`interrupted`: whether they went out is unknown, so they are never resent.
+Returns `{ claimed, sent, failed, interrupted }`. 401 `unauthorized` for a wrong secret, 503
 `cron_not_configured` when `CRON_SECRET` is unset. The local dev server runs a
 tick every minute itself.
 
@@ -172,4 +176,4 @@ tick every minute itself.
 `campaigns/{id}`, `templates/{id}`, `members/{email}` (`role`, `name?`,
 `disabled?`, `addedAt?`, `addedBy?`). Queries avoid composite indexes:
 history orders by `createdAt` only; scheduled and due campaigns query
-`status == 'scheduled'` and sort in memory.
+`status == 'scheduled'` (stuck sends `status == 'sending'`) and sort in memory.

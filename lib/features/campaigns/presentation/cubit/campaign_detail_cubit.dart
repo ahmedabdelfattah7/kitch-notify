@@ -47,12 +47,24 @@ class CampaignDetailCubit extends Cubit<CampaignDetailState> {
     emit(CampaignDetailState(campaign: state.campaign, cancelling: true));
     final result = await _repository.cancel(id);
     if (isClosed) return;
-    emit(switch (result) {
-      Success(:final value) => CampaignDetailState(campaign: Loaded(value)),
-      FailureResult(:final failure) => CampaignDetailState(
-        campaign: state.campaign,
-        cancelFailure: failure,
-      ),
-    });
+    switch (result) {
+      case Success(:final value):
+        emit(CampaignDetailState(campaign: Loaded(value)));
+      case FailureResult(:final failure):
+        // Sent or cancelled in the meantime: show what it is now.
+        final fresh = failure.kind == FailureKind.conflict
+            ? await _repository.byId(id)
+            : null;
+        if (isClosed) return;
+        emit(
+          CampaignDetailState(
+            campaign: switch (fresh) {
+              Success(:final value) => Loaded(value),
+              _ => state.campaign,
+            },
+            cancelFailure: failure,
+          ),
+        );
+    }
   }
 }

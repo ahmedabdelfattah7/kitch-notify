@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { createApp } from '../../api/_lib/app.js';
 import { dispatchDue } from '../../api/_lib/cron.js';
@@ -47,7 +47,7 @@ describe('/api/cron/dispatch', () => {
       app.request('/api/cron/dispatch', { method: 'POST', ...tick() }),
     ]);
     const results = [await first.json(), await second.json()];
-    expect(results).toContainEqual({ claimed: 1, sent: 1, failed: 0 });
+    expect(results).toContainEqual({ claimed: 1, sent: 1, failed: 0, interrupted: 0 });
     expect(deps.push.sent).toHaveLength(1);
     expect(deps.push.sent[0]).toMatchObject({ topic: 'all_android_users', data: { campaignId: ID_A } });
     expect(deps.campaigns.docs.get(ID_A)).toMatchObject({ status: 'sent', sentAt: '2026-12-09T10:00:00.000Z' });
@@ -57,12 +57,14 @@ describe('/api/cron/dispatch', () => {
       claimed: 0,
       sent: 0,
       failed: 0,
+      interrupted: 0,
     });
     deps.clock.set('2026-12-09T10:31:00.000Z');
     expect(await (await app.request('/api/cron/dispatch', tick())).json()).toEqual({
       claimed: 1,
       sent: 1,
       failed: 0,
+      interrupted: 0,
     });
     expect(deps.push.sent).toHaveLength(2);
   });
@@ -71,15 +73,47 @@ describe('/api/cron/dispatch', () => {
     const deps = fakeDeps();
     await seed(deps);
     deps.push.failWith = new Error('boom');
-    expect(await dispatchDue(deps)).toEqual({ claimed: 1, sent: 0, failed: 1 });
+    expect(await dispatchDue(deps)).toEqual({ claimed: 1, sent: 0, failed: 1, interrupted: 0 });
     expect(deps.campaigns.docs.get(ID_A)).toMatchObject({ status: 'failed', error: 'push_failed' });
+  });
+
+  it('marks campaigns stuck in sending as interrupted, and never resends them', async () => {
+    const deps = fakeDeps();
+    // Claimed for 09:40 by a tick that stopped before recording the outcome.
+    await deps.campaigns.create({ ...scheduled(ID_A, '2026-12-09T09:40:00.000Z'), status: 'sending' });
+    // Claimed for 09:55: a tick may still be sending it.
+    await deps.campaigns.create({ ...scheduled(ID_B, '2026-12-09T09:55:00.000Z'), status: 'sending' });
+    expect(await dispatchDue(deps)).toEqual({ claimed: 0, sent: 0, failed: 0, interrupted: 1 });
+    expect(deps.campaigns.docs.get(ID_A)).toMatchObject({ status: 'failed', error: 'interrupted' });
+    expect(deps.campaigns.docs.get(ID_B)?.status).toBe('sending');
+    expect(deps.push.sent).toHaveLength(0);
+  });
+
+  it('keeps dispatching when one campaign hits a storage error', async () => {
+    const deps = fakeDeps();
+    await deps.campaigns.create(scheduled(ID_A, '2026-12-09T09:58:00.000Z'));
+    await deps.campaigns.create(scheduled(ID_B, '2026-12-09T09:59:00.000Z'));
+    const transition = deps.campaigns.transition;
+    deps.campaigns.transition = async (id, from, patch) => {
+      if (id === ID_A) throw new Error('unavailable: holds stored data');
+      return transition(id, from, patch);
+    };
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      expect(await dispatchDue(deps)).toEqual({ claimed: 1, sent: 1, failed: 0, interrupted: 0 });
+      expect(warn).toHaveBeenCalledWith('[cron] dispatch failed:', ID_A, 'Error');
+    } finally {
+      warn.mockRestore();
+    }
+    expect(deps.campaigns.docs.get(ID_A)?.status).toBe('scheduled');
+    expect(deps.campaigns.docs.get(ID_B)?.status).toBe('sent');
   });
 
   it('skips cancelled campaigns', async () => {
     const deps = fakeDeps();
     await seed(deps);
     await deps.campaigns.update(ID_A, { status: 'cancelled' });
-    expect(await dispatchDue(deps)).toEqual({ claimed: 0, sent: 0, failed: 0 });
+    expect(await dispatchDue(deps)).toEqual({ claimed: 0, sent: 0, failed: 0, interrupted: 0 });
   });
 
   it('needs the secret', async () => {

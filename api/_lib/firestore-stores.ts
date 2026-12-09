@@ -89,6 +89,10 @@ export function firestoreCampaigns(db: () => Firestore): CampaignStore {
       return (await col().where('status', '==', 'scheduled').get()).docs.map(campaignOf);
     },
 
+    async sending() {
+      return (await col().where('status', '==', 'sending').get()).docs.map(campaignOf);
+    },
+
     async createdSince(since) {
       return (await col().where('createdAt', '>=', since).get()).docs.map(campaignOf);
     },

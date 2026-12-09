@@ -89,6 +89,15 @@ void main() {
 
     expect(campaigns.created, isEmpty);
     expect(cubit.state.sendAtError(now), SendAtError.tooSoon);
+    // Reported, so a confirmed send that turned too soon isn't silent.
+    expect(
+      cubit.state.submit,
+      isA<SubmitFailed>().having(
+        (s) => s.failure.code,
+        'code',
+        'send_at_too_soon',
+      ),
+    );
   });
 
   test('a scheduled send carries its time', () async {
@@ -115,6 +124,24 @@ void main() {
     await cubit.submit(fattahTarget, targetComplete: true);
     cubit.acknowledgeSubmit();
     expect(cubit.state.campaignId, 'id-1');
+  });
+
+  test('finishing a template save leaves a running test send alone', () async {
+    write();
+    campaigns.testGate = Completer<void>();
+    final testSend = cubit.sendTest(fattahTarget, targetComplete: true);
+
+    await cubit.saveTemplate(fattahTarget, name: 'Weekly');
+    cubit.clearTemplateSaveResult();
+
+    // Still running, so a second click is still ignored.
+    expect(cubit.state.test, isA<SideRunning<TestSendResult>>());
+    await cubit.sendTest(fattahTarget, targetComplete: true);
+    expect(campaigns.tests, hasLength(1));
+
+    campaigns.testGate!.complete();
+    await testSend;
+    expect(cubit.state.test, isA<SideDone<TestSendResult>>());
   });
 
   test('a test send needs the text but not a send time', () async {
@@ -168,5 +195,46 @@ void main() {
     expect(cubit.state.title, isEmpty);
     expect(cubit.state.campaignId, 'id-1');
     expect(cubit.state.restored?.destination, TapDestination.home);
+  });
+
+  test('a send goes to the audience picked', () async {
+    write();
+    cubit.setAudience(Audience.ios);
+
+    await cubit.submit(fattahTarget, targetComplete: true);
+
+    expect(campaigns.created.single.audience, Audience.ios);
+    expect(
+      cubit.state.submit,
+      isA<Submitted>().having(
+        (s) => s.campaign.audience,
+        'audience',
+        Audience.ios,
+      ),
+    );
+  });
+
+  test('a send from a template goes to its audience', () async {
+    await cubit.loadTemplate(template().id);
+
+    await cubit.submit(fattahTarget, targetComplete: true);
+
+    expect(campaigns.created.single.audience, Audience.android);
+  });
+
+  test('copying a campaign keeps its audience', () async {
+    campaigns.byIdResult = Success(campaign(audience: Audience.ios));
+
+    await cubit.loadCampaign(campaign().id);
+
+    expect(cubit.state.audience, Audience.ios);
+  });
+
+  test('starting over sends to everyone again', () {
+    cubit
+      ..setAudience(Audience.ios)
+      ..startOver();
+
+    expect(cubit.state.audience, Audience.all);
   });
 }

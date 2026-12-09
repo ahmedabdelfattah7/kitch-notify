@@ -48,9 +48,11 @@ void configureDependencies({
     )
     ..registerSingleton<CampaignRepository>(
       CampaignRepositoryImpl(CampaignRemoteSource(api)),
+      dispose: (repository) => (repository as CampaignRepositoryImpl).dispose(),
     )
     ..registerSingleton<TemplateRepository>(
       TemplateRepositoryImpl(TemplateRemoteSource(api)),
+      dispose: (repository) => (repository as TemplateRepositoryImpl).dispose(),
     )
     ..registerSingleton<TeamRepository>(
       TeamRepositoryImpl(TeamRemoteSource(api)),

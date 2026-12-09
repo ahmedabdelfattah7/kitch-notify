@@ -10,9 +10,13 @@ ThemeData appThemeFor(String languageCode) =>
 ThemeData _buildTheme(String fontFamily) {
   return ThemeData(
     fontFamily: fontFamily,
+    // Arabic content (titles, search results, typed text) also appears in
+    // the English UI; Inter has no Arabic glyphs, so use the bundled Arabic
+    // font instead of the browser fetching one from Google.
+    fontFamilyFallback: const ['IBMPlexSansArabic'],
     colorScheme: ColorScheme.fromSeed(
       seedColor: AppColors.primary,
-      primary: AppColors.primary,
+      primary: AppColors.primaryStrong,
       onPrimary: Colors.white,
       surface: AppColors.background,
       error: AppColors.error,
@@ -34,7 +38,7 @@ ThemeData _buildTheme(String fontFamily) {
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        backgroundColor: AppColors.primary,
+        backgroundColor: AppColors.primaryStrong,
         foregroundColor: Colors.white,
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),

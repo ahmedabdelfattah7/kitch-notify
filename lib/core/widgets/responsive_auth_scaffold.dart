@@ -154,11 +154,7 @@ class _BrandPanel extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               l10n.signInSubtitle,
-              style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.85),
-                fontSize: 16,
-                height: 1.5,
-              ),
+              style: TextStyle(color: Colors.white, fontSize: 16, height: 1.5),
             ),
           ],
         ),
@@ -224,9 +220,7 @@ class _BrandMark extends StatelessWidget {
             Text(
               l10n.brandTagline,
               style: TextStyle(
-                color: onDark
-                    ? Colors.white.withValues(alpha: 0.8)
-                    : AppColors.textMuted,
+                color: onDark ? Colors.white : AppColors.textMuted,
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
               ),

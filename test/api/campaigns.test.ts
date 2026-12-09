@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { createApp } from '../../api/_lib/app.js';
 import { decodeCursor, encodeCursor, RATE_LIMIT_PER_HOUR } from '../../api/_lib/campaigns.js';
@@ -76,6 +76,40 @@ describe('POST /api/campaigns', () => {
       data: campaign.data,
       fcmOptions: { analyticsLabel: `kitch-notify-${campaign.id.slice(0, 8)}` },
     });
+  });
+
+  it('reports a delivered push as sent even when recording it fails', async () => {
+    const { app, deps } = setup();
+    let tries = 0;
+    deps.campaigns.update = async () => {
+      tries++;
+      throw new Error('unavailable');
+    };
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const { res, body } = await create(app);
+      expect(res.status).toBe(201);
+      expect(body.campaign.status).toBe('sent');
+      expect(tries).toBe(2);
+      expect(error).toHaveBeenCalledWith('[campaigns] outcome not recorded:', body.campaign.id, 'Error');
+      // Left for the cron to mark interrupted; never sent twice.
+      expect(deps.campaigns.docs.get(body.campaign.id)?.status).toBe('sending');
+      expect(deps.push.sent).toHaveLength(1);
+    } finally {
+      error.mockRestore();
+    }
+  });
+
+  it('records the outcome on the second try', async () => {
+    const { app, deps } = setup();
+    const update = deps.campaigns.update;
+    let tries = 0;
+    deps.campaigns.update = async (id, patch) => {
+      if (++tries === 1) throw new Error('unavailable');
+      return update(id, patch);
+    };
+    const { body } = await create(app);
+    expect(deps.campaigns.docs.get(body.campaign.id)?.status).toBe('sent');
   });
 
   it.each([

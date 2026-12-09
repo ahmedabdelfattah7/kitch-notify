@@ -130,11 +130,18 @@ class _SchedulePicker extends StatelessWidget {
           label: Text(DateFormat.yMMMEd(locale).format(at)),
           onPressed: () async {
             final today = now();
+            final first = DateTime(today.year, today.month, today.day);
+            final last = today.add(scheduleMaxLead);
             final picked = await showDatePicker(
               context: context,
-              initialDate: at,
-              firstDate: DateTime(today.year, today.month, today.day),
-              lastDate: today.add(scheduleMaxLead),
+              // A draft's date may have passed while the form stayed open.
+              initialDate: at.isBefore(first)
+                  ? first
+                  : at.isAfter(last)
+                  ? last
+                  : at,
+              firstDate: first,
+              lastDate: last,
             );
             if (picked == null) return;
             onChanged(

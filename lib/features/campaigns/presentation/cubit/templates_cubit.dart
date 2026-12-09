@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/bloc/load_state.dart';
@@ -23,26 +25,54 @@ final class TemplatesState {
   final ActionNotice? notice;
 }
 
-/// The saved templates, newest first, and deleting them.
+/// The saved templates, newest first, and deleting them. Refreshes in place
+/// when this app saves or deletes a template, since the page stays alive in
+/// its tab.
 class TemplatesCubit extends Cubit<TemplatesState> {
-  TemplatesCubit(this._repository) : super(const TemplatesState());
+  TemplatesCubit(this._repository) : super(const TemplatesState()) {
+    _changes = _repository.changes.listen((_) => unawaited(refresh()));
+  }
 
   final TemplateRepository _repository;
+  late final StreamSubscription<void> _changes;
   int _noticeId = 0;
 
+  /// Bumped on every fetch so an older response can't overwrite a newer one.
+  int _generation = 0;
+
+  /// Loads (or reloads) behind a spinner.
   Future<void> load() async {
-    emit(TemplatesState(notice: state.notice));
+    emit(TemplatesState(deleting: state.deleting, notice: state.notice));
+    await refresh();
+  }
+
+  /// Reloads in place: the list on screen stays until the new one arrives,
+  /// and stays if it can't be fetched.
+  Future<void> refresh() async {
+    final generation = ++_generation;
     final result = await _repository.all();
-    if (isClosed) return;
-    emit(
+    if (isClosed || generation != _generation) return;
+    switch (result) {
+      case Success(:final value):
+        emit(_withItems(Loaded(value)));
+      case FailureResult(:final failure):
+        if (state.items is! Loaded<List<NotificationTemplate>>) {
+          emit(_withItems(LoadFailed(failure)));
+        }
+    }
+  }
+
+  TemplatesState _withItems(Load<List<NotificationTemplate>> items) =>
       TemplatesState(
+        items: items,
+        deleting: state.deleting,
         notice: state.notice,
-        items: switch (result) {
-          Success(:final value) => Loaded(value),
-          FailureResult(:final failure) => LoadFailed(failure),
-        },
-      ),
-    );
+      );
+
+  @override
+  Future<void> close() async {
+    await _changes.cancel();
+    return super.close();
   }
 
   Future<void> delete(String id) async {

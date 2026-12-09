@@ -79,13 +79,14 @@ class _DataTable extends StatelessWidget {
       fontWeight: FontWeight.w600,
       color: AppColors.textSecondary,
     );
-    // Keys and ids read left to right in both UI languages.
-    return Directionality(
-      textDirection: TextDirection.ltr,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          DecoratedBox(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Keys and ids read left to right in both UI languages; the copy
+        // button below follows the UI.
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: DecoratedBox(
             decoration: BoxDecoration(
               color: AppColors.surface,
               border: Border.all(color: AppColors.border),
@@ -116,16 +117,16 @@ class _DataTable extends StatelessWidget {
               ),
             ),
           ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: () => _copy(context),
-              icon: const Icon(Icons.copy, size: 18),
-              label: Text(AppLocalizations.of(context).copyData),
-            ),
+        ),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: TextButton.icon(
+            onPressed: () => _copy(context),
+            icon: const Icon(Icons.copy, size: 18),
+            label: Text(AppLocalizations.of(context).copyData),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

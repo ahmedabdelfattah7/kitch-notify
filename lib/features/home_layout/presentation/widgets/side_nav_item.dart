@@ -51,26 +51,30 @@ class SideNavItem extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+      // The node wraps the InkWell so it keeps the tap and focus actions;
+      // only the visual content below is excluded (the label replaces it).
       child: Semantics(
+        container: true,
         selected: selected,
         button: true,
         label: label,
-        excludeSemantics: true,
         child: Material(
-          color: selected ? AppColors.primary : Colors.transparent,
+          color: selected ? AppColors.primaryStrong : Colors.transparent,
           borderRadius: BorderRadius.circular(10),
           child: InkWell(
             onTap: onTap,
             borderRadius: BorderRadius.circular(10),
             hoverColor: SidebarPalette.itemHover,
-            child: Tooltip(
-              message: collapsed ? label : '',
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 11,
+            child: ExcludeSemantics(
+              child: Tooltip(
+                message: collapsed ? label : '',
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 11,
+                  ),
+                  child: row,
                 ),
-                child: row,
               ),
             ),
           ),

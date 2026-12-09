@@ -85,10 +85,11 @@ class HistoryView extends StatelessWidget {
                         OutlinedButton(
                           onPressed: state.loadingMore ? null : cubit.loadMore,
                           child: state.loadingMore
-                              ? const SizedBox.square(
+                              ? SizedBox.square(
                                   dimension: 16,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
+                                    semanticsLabel: l10n.loadMore,
                                   ),
                                 )
                               : Text(l10n.loadMore),

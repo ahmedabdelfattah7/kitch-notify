@@ -81,7 +81,7 @@ class _EnvironmentBadge extends StatelessWidget {
         child: Text(
           label,
           style: const TextStyle(
-            color: AppColors.warning,
+            color: AppColors.warningText,
             fontSize: 12,
             fontWeight: FontWeight.w600,
           ),

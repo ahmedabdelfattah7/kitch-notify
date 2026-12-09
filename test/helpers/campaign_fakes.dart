@@ -25,6 +25,7 @@ Campaign campaign({
   String id = '11111111-1111-4111-8111-111111111111',
   CampaignStatus status = CampaignStatus.sent,
   PushMode mode = PushMode.dryRun,
+  Audience audience = Audience.all,
   PushContent content = hello,
   DateTime? createdAt,
   DateTime? sendAt,
@@ -35,7 +36,7 @@ Campaign campaign({
   id: id,
   status: status,
   mode: mode,
-  audience: Audience.all,
+  audience: audience,
   target: fattahTarget,
   content: content,
   data: const {'type': 'recipe', 'recipeId_en': '27795'},
@@ -71,6 +72,12 @@ final class FakeCampaignRepository implements CampaignRepository {
   );
   Result<Campaign>? byIdResult;
   Result<Campaign>? cancelResult;
+
+  /// Holds `sendTest` open until the test completes it.
+  Completer<void>? testGate;
+
+  /// Holds `cancel` open until the test completes it.
+  Completer<void>? cancelGate;
   Result<List<Campaign>> scheduledResult = const Success([]);
   Result<OverviewStats> overviewResult = const Success(
     OverviewStats(sentLast7Days: 0, scheduledCount: 0, recent: []),
@@ -87,6 +94,16 @@ final class FakeCampaignRepository implements CampaignRepository {
       [];
   final List<String?> historyCalls = [];
   final List<String> cancelled = [];
+  int scheduledCalls = 0;
+  int overviewCalls = 0;
+
+  final _changes = StreamController<void>.broadcast(sync: true);
+
+  @override
+  Stream<void> get changes => _changes.stream;
+
+  /// Fires [changes], as the real repository does after a create or cancel.
+  void notifyChanged() => _changes.add(null);
 
   @override
   Future<Result<Campaign>> create(CampaignDraft draft) async {
@@ -96,6 +113,7 @@ final class FakeCampaignRepository implements CampaignRepository {
         Success(
           campaign(
             id: draft.id,
+            audience: draft.audience,
             content: draft.content,
             status: draft.sendAt == null
                 ? CampaignStatus.sent
@@ -112,6 +130,7 @@ final class FakeCampaignRepository implements CampaignRepository {
     String? deviceToken,
   }) async {
     tests.add((target: target, content: content, token: deviceToken));
+    await testGate?.future;
     return testResult;
   }
 
@@ -123,7 +142,10 @@ final class FakeCampaignRepository implements CampaignRepository {
   }
 
   @override
-  Future<Result<List<Campaign>>> scheduled() async => scheduledResult;
+  Future<Result<List<Campaign>>> scheduled() async {
+    scheduledCalls++;
+    return scheduledResult;
+  }
 
   @override
   Future<Result<Campaign>> byId(String id) async =>
@@ -132,12 +154,16 @@ final class FakeCampaignRepository implements CampaignRepository {
   @override
   Future<Result<Campaign>> cancel(String id) async {
     cancelled.add(id);
+    await cancelGate?.future;
     return cancelResult ??
         Success(campaign(id: id, status: CampaignStatus.cancelled));
   }
 
   @override
-  Future<Result<OverviewStats>> overview() async => overviewResult;
+  Future<Result<OverviewStats>> overview() async {
+    overviewCalls++;
+    return overviewResult;
+  }
 }
 
 final class FakeTemplateRepository implements TemplateRepository {
@@ -146,6 +172,15 @@ final class FakeTemplateRepository implements TemplateRepository {
   final List<TemplateDraft> createdDrafts = [];
   final List<TemplateDraft> updatedDrafts = [];
   final List<String> deleted = [];
+  int allCalls = 0;
+
+  final _changes = StreamController<void>.broadcast(sync: true);
+
+  @override
+  Stream<void> get changes => _changes.stream;
+
+  /// Fires [changes], as the real repository does after a save or delete.
+  void notifyChanged() => _changes.add(null);
 
   NotificationTemplate _fromDraft(TemplateDraft draft) => NotificationTemplate(
     id: draft.id,
@@ -158,7 +193,10 @@ final class FakeTemplateRepository implements TemplateRepository {
   );
 
   @override
-  Future<Result<List<NotificationTemplate>>> all() async => allResult;
+  Future<Result<List<NotificationTemplate>>> all() async {
+    allCalls++;
+    return allResult;
+  }
 
   @override
   Future<Result<NotificationTemplate>> byId(String id) async =>
@@ -195,6 +233,10 @@ final class FakeTeamRepository implements TeamRepository {
   final List<({String email, MemberRole role, String? name})> saved = [];
   final List<String> removed = [];
 
+  /// What `save` answers; by default the member as saved.
+  Result<TeamMember>? saveResult;
+  Result<void> removeResult = const Success(null);
+
   @override
   Future<Result<List<TeamMember>>> all() async => allResult;
 
@@ -205,14 +247,15 @@ final class FakeTeamRepository implements TeamRepository {
     String? name,
   }) async {
     saved.add((email: email, role: role, name: name));
-    return Success(
-      TeamMember(email: email, name: name, role: role, bootstrap: false),
-    );
+    return saveResult ??
+        Success(
+          TeamMember(email: email, name: name, role: role, bootstrap: false),
+        );
   }
 
   @override
   Future<Result<void>> remove(String email) async {
     removed.add(email);
-    return const Success(null);
+    return removeResult;
   }
 }

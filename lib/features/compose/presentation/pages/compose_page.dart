@@ -1,7 +1,11 @@
+import 'dart:async';
+
+import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/constants/breakpoints.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_primary_button.dart';
@@ -71,6 +75,11 @@ class _ComposeViewState extends State<ComposeView> {
   final _body = TextEditingController();
   final _imageUrl = TextEditingController();
 
+  /// Keep the form's and preview's state (search, toggles, focus) when the
+  /// layout switches between side-by-side and stacked.
+  final _formKey = GlobalKey(debugLabel: 'compose-form');
+  final _previewKey = GlobalKey(debugLabel: 'compose-preview');
+
   @override
   void dispose() {
     _title.dispose();
@@ -90,7 +99,24 @@ class _ComposeViewState extends State<ComposeView> {
   Future<void> _send() async {
     final compose = context.read<ComposeCubit>();
     final target = context.read<TapTargetCubit>().state;
-    if (!compose.checkReady(targetComplete: target.isComplete)) return;
+    if (!compose.checkReady(targetComplete: target.isComplete)) {
+      // Otherwise a screen reader user hears nothing: the problems appear
+      // elsewhere on the page and focus stays on the button.
+      unawaited(
+        SemanticsService.sendAnnouncement(
+          View.of(context),
+          _problemsText(
+            AppLocalizations.of(context),
+            compose.state.problems(
+              targetComplete: target.isComplete,
+              now: widget.now(),
+            ),
+          ),
+          Directionality.of(context),
+        ),
+      );
+      return;
+    }
     final state = compose.state;
     final confirmed = await confirmSend(
       context,
@@ -182,9 +208,7 @@ class _ComposeViewState extends State<ComposeView> {
         ),
         BlocListener<ComposeCubit, ComposeState>(
           listenWhen: (previous, current) =>
-              previous.test.runtimeType != current.test.runtimeType ||
-              previous.templateSave.runtimeType !=
-                  current.templateSave.runtimeType,
+              previous.test.runtimeType != current.test.runtimeType,
           listener: (context, state) {
             final cubit = context.read<ComposeCubit>();
             switch (state.test) {
@@ -195,20 +219,28 @@ class _ComposeViewState extends State<ComposeView> {
                     l10n.testSentDevice,
                   _ => l10n.testSentTopic,
                 });
-                cubit.clearSideResults();
+                cubit.clearTestResult();
               case SideFailed(:final failure):
                 showErrorSnackbar(context, l10n.campaignFailure(failure));
-                cubit.clearSideResults();
+                cubit.clearTestResult();
               case SideIdle() || SideRunning():
                 break;
             }
+          },
+        ),
+        BlocListener<ComposeCubit, ComposeState>(
+          listenWhen: (previous, current) =>
+              previous.templateSave.runtimeType !=
+              current.templateSave.runtimeType,
+          listener: (context, state) {
+            final cubit = context.read<ComposeCubit>();
             switch (state.templateSave) {
               case SideDone(:final value):
                 showSuccessSnackbar(context, l10n.templateSaved(value.name));
-                cubit.clearSideResults();
+                cubit.clearTemplateSaveResult();
               case SideFailed(:final failure):
                 showErrorSnackbar(context, l10n.campaignFailure(failure));
-                cubit.clearSideResults();
+                cubit.clearTemplateSaveResult();
               case SideIdle() || SideRunning():
                 break;
             }
@@ -217,20 +249,26 @@ class _ComposeViewState extends State<ComposeView> {
       ],
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final wide = constraints.maxWidth >= 1180;
-          final form = _Form(
-            title: _title,
-            body: _body,
-            imageUrl: _imageUrl,
-            now: widget.now,
-            push: context.select<SessionCubit, PushStatus>(
-              (cubit) => _pushOf(cubit.state),
+          final wide = constraints.maxWidth >= Breakpoints.composeSidePreview;
+          final form = KeyedSubtree(
+            key: _formKey,
+            child: _Form(
+              title: _title,
+              body: _body,
+              imageUrl: _imageUrl,
+              now: widget.now,
+              push: context.select<SessionCubit, PushStatus>(
+                (cubit) => _pushOf(cubit.state),
+              ),
+              onSend: _send,
+              onSendTest: _sendTest,
+              onSaveTemplate: _saveTemplate,
             ),
-            onSend: _send,
-            onSendTest: _sendTest,
-            onSaveTemplate: _saveTemplate,
           );
-          const preview = _LivePreview();
+          final preview = KeyedSubtree(
+            key: _previewKey,
+            child: const _LivePreview(),
+          );
           return SingleChildScrollView(
             padding: const EdgeInsets.all(32),
             child: Align(
@@ -251,7 +289,7 @@ class _ComposeViewState extends State<ComposeView> {
                         children: [
                           Expanded(child: form),
                           const SizedBox(width: 24),
-                          const SizedBox(width: 340, child: preview),
+                          SizedBox(width: 340, child: preview),
                         ],
                       )
                     else ...[
@@ -428,23 +466,31 @@ class _Problems extends StatelessWidget {
       now: now(),
     );
     if (problems.isEmpty) return const SizedBox.shrink();
-    return _Banner(
-      color: AppColors.error,
-      icon: Icons.error_outline,
-      text: [
-        l10n.problemsIntro,
-        for (final problem in problems)
-          '• ${switch (problem) {
-            ComposeProblem.target => l10n.problemTarget,
-            ComposeProblem.title => l10n.problemTitle,
-            ComposeProblem.body => l10n.problemBody,
-            ComposeProblem.imageUrl => l10n.problemImage,
-            ComposeProblem.sendAt => l10n.problemSendAt,
-          }}',
-      ].join('\n'),
+    return Semantics(
+      liveRegion: true,
+      child: _Banner(
+        color: AppColors.error,
+        icon: Icons.error_outline,
+        text: _problemsText(l10n, problems),
+      ),
     );
   }
 }
+
+String _problemsText(
+  AppLocalizations l10n,
+  Iterable<ComposeProblem> problems,
+) => [
+  l10n.problemsIntro,
+  for (final problem in problems)
+    '• ${switch (problem) {
+      ComposeProblem.target => l10n.problemTarget,
+      ComposeProblem.title => l10n.problemTitle,
+      ComposeProblem.body => l10n.problemBody,
+      ComposeProblem.imageUrl => l10n.problemImage,
+      ComposeProblem.sendAt => l10n.problemSendAt,
+    }}',
+].join('\n');
 
 class _Actions extends StatelessWidget {
   const _Actions({

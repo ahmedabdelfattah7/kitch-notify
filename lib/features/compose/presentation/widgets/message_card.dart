@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/util/text_direction.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/compose_validation.dart';
 import '../cubit/compose_cubit.dart';
@@ -36,9 +37,12 @@ class MessageCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Typed text runs in its own direction (English in the Arabic UI
+          // and the other way round); empty fields follow the UI.
           TextField(
             controller: title,
             onChanged: cubit.setTitle,
+            textDirection: textDirectionOf(state.title),
             maxLength: titleMaxLength,
             maxLengthEnforcement: MaxLengthEnforcement.enforced,
             textInputAction: TextInputAction.next,
@@ -58,6 +62,7 @@ class MessageCard extends StatelessWidget {
           TextField(
             controller: body,
             onChanged: cubit.setBody,
+            textDirection: textDirectionOf(state.body),
             minLines: 3,
             maxLines: 8,
             maxLength: bodyMaxLength,
@@ -82,9 +87,12 @@ class MessageCard extends StatelessWidget {
             onChanged: cubit.setImageUrl,
             keyboardType: TextInputType.url,
             autocorrect: false,
+            // A URL is Latin-only: keep it (and its hint) left to right.
+            textDirection: TextDirection.ltr,
             decoration: InputDecoration(
               labelText: l10n.fieldImage,
               hintText: 'https://',
+              hintTextDirection: TextDirection.ltr,
               helperText: l10n.fieldImageHelp,
               helperMaxLines: 2,
               errorText: switch (state.imageUrlError) {
@@ -123,7 +131,7 @@ class _Counter extends StatelessWidget {
   Widget build(BuildContext context) {
     final over = length > softLimit;
     final style = Theme.of(context).textTheme.bodySmall
-        ?.copyWith(color: over ? AppColors.warning : AppColors.textMuted);
+        ?.copyWith(color: over ? AppColors.warningText : AppColors.textMuted);
     return Padding(
       padding: const EdgeInsetsDirectional.only(top: 4, start: 4, end: 4),
       child: Row(

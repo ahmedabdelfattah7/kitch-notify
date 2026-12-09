@@ -23,24 +23,29 @@ class LanguageToggle extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.border),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(3),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _LanguageChip(
-              label: 'EN',
-              semanticLabel: l10n.languageEnglish,
-              selected: !isArabic,
-              onTap: () => cubit.setLanguage('en'),
-            ),
-            _LanguageChip(
-              label: 'ع',
-              semanticLabel: l10n.languageArabic,
-              selected: isArabic,
-              onTap: () => cubit.setLanguage('ar'),
-            ),
-          ],
+      // A transparent Material above the white fill, so the chips' focus
+      // and hover highlights are drawn on top of it, not hidden under it.
+      child: Material(
+        type: MaterialType.transparency,
+        child: Padding(
+          padding: const EdgeInsets.all(3),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _LanguageChip(
+                label: 'EN',
+                semanticLabel: l10n.languageEnglish,
+                selected: !isArabic,
+                onTap: () => cubit.setLanguage('en'),
+              ),
+              _LanguageChip(
+                label: 'ع',
+                semanticLabel: l10n.languageArabic,
+                selected: isArabic,
+                onTap: () => cubit.setLanguage('ar'),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -62,21 +67,24 @@ class _LanguageChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The node wraps the InkWell so screen readers can activate it and Tab,
+    // Enter and Space work; only the short visual label is excluded.
     return Semantics(
+      container: true,
       button: true,
       selected: selected,
       label: semanticLabel,
-      excludeSemantics: true,
       child: HoverScale(
         enabled: !selected,
-        child: GestureDetector(
+        child: InkWell(
           onTap: selected ? null : onTap,
+          borderRadius: BorderRadius.circular(18),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 150),
             constraints: const BoxConstraints(minHeight: 32, minWidth: 44),
             padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
-              color: selected ? AppColors.primary : Colors.transparent,
+              color: selected ? AppColors.primaryStrong : Colors.transparent,
               borderRadius: BorderRadius.circular(18),
             ),
             // Factors of 1 shrink-wrap the label instead of filling the
@@ -84,12 +92,14 @@ class _LanguageChip extends StatelessWidget {
             child: Center(
               widthFactor: 1,
               heightFactor: 1,
-              child: Text(
-                label,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: selected ? Colors.white : AppColors.textSecondary,
+              child: ExcludeSemantics(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: selected ? Colors.white : AppColors.textSecondary,
+                  ),
                 ),
               ),
             ),

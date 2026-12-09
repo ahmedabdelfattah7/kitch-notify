@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kitch_notify/core/error/failure.dart';
 import 'package:kitch_notify/core/result/result.dart';
@@ -56,22 +57,27 @@ void main() {
     expect(cubit.state, isA<ContentSearchLoaded>());
   });
 
-  test('typing quickly runs one search', () async {
-    final cubit = ContentSearchCubit(
-      repository: repository,
-      kind: ContentKind.recipe,
-      debounce: const Duration(milliseconds: 20),
-    );
-    addTearDown(cubit.close);
+  test('typing quickly runs one search, once typing pauses', () {
+    fakeAsync((async) {
+      final cubit = ContentSearchCubit(
+        repository: repository,
+        kind: ContentKind.recipe,
+        debounce: const Duration(milliseconds: 200),
+      );
+      addTearDown(cubit.close);
 
-    cubit
-      ..queryChanged('ch')
-      ..queryChanged('chi')
-      ..queryChanged('chicken');
-    await Future<void>.delayed(const Duration(milliseconds: 40));
-    await pumpEventQueue();
+      cubit.queryChanged('ch');
+      async.elapse(const Duration(milliseconds: 150));
+      cubit.queryChanged('chi');
+      async.elapse(const Duration(milliseconds: 150));
+      cubit.queryChanged('chicken');
+      async.elapse(const Duration(milliseconds: 199));
+      expect(repository.searches, isEmpty);
 
-    expect(repository.searches.map((s) => s.$3), ['chicken']);
+      async.elapse(const Duration(milliseconds: 1));
+      expect(repository.searches.map((s) => s.$3), ['chicken']);
+      expect(cubit.state, isA<ContentSearchLoaded>());
+    });
   });
 
   test('an older response that arrives late is dropped', () async {

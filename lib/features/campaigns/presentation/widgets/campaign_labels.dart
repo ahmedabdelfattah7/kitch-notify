@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/error/failure_message.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/util/text_direction.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../compose/domain/entities/tap_target.dart';
 import '../../../compose/presentation/widgets/content_labels.dart';
@@ -46,6 +47,8 @@ extension CampaignLabels on AppLocalizations {
     'push_failed' => errorPushFailed,
     'not_scheduled' => errorNotScheduled,
     'cannot_remove_self' => errorCannotRemoveSelf,
+    'cannot_change_self' => errorCannotChangeSelf,
+    'interrupted' => errorInterrupted,
     'bootstrap_admin' => errorBootstrapAdmin,
     'not_found' => errorNotFound,
     'invalid_request' => errorInvalidRequest,
@@ -84,7 +87,7 @@ class CampaignStatusChip extends StatelessWidget {
     final color = switch (campaign.status) {
       CampaignStatus.sent => AppColors.success,
       CampaignStatus.scheduled => AppColors.info,
-      CampaignStatus.sending => AppColors.warning,
+      CampaignStatus.sending => AppColors.warningText,
       CampaignStatus.failed => AppColors.error,
       CampaignStatus.cancelled => AppColors.textMuted,
     };
@@ -175,6 +178,7 @@ class CampaignTile extends StatelessWidget {
                 children: [
                   Text(
                     campaign.content.title,
+                    textDirection: textDirectionOf(campaign.content.title),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.titleSmall,
@@ -182,6 +186,7 @@ class CampaignTile extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     campaign.content.body,
+                    textDirection: textDirectionOf(campaign.content.body),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodyMedium?.copyWith(
@@ -240,7 +245,11 @@ class PageHeading extends StatelessWidget {
     final text = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: theme.textTheme.headlineLarge),
+        Semantics(
+          header: true,
+          headingLevel: 1,
+          child: Text(title, style: theme.textTheme.headlineLarge),
+        ),
         if (subtitle != null) ...[
           const SizedBox(height: 8),
           Text(

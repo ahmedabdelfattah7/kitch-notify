@@ -1,40 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kitch_notify/features/campaigns/data/models/campaign_json.dart';
 import 'package:kitch_notify/features/campaigns/domain/entities/campaign.dart';
+import 'package:kitch_notify/features/campaigns/domain/entities/notification_template.dart';
 import 'package:kitch_notify/features/compose/domain/entities/tap_target.dart';
 import 'package:kitch_notify/features/session/domain/entities/member.dart';
 
+import '../../helpers/campaign_bodies.dart';
 import '../../helpers/campaign_fakes.dart';
 import '../../helpers/content_fakes.dart';
-
-Map<String, Object?> campaignJson({
-  String id = '11111111-1111-4111-8111-111111111111',
-  Object? target = const {
-    'kind': 'recipe',
-    'en': {'id': '27795'},
-    'ar': {'id': '27796'},
-  },
-}) => {
-  'id': id,
-  'status': 'scheduled',
-  'mode': 'dry_run',
-  'audience': 'android',
-  'target': target,
-  'picked': {
-    'en': {'id': '27795', 'title': 'Mexican Chicken Fattah', 'imageUrl': null},
-    'ar': null,
-  },
-  'content': {'title': 'Hi', 'body': 'There', 'imageUrl': null},
-  'data': {'type': 'recipe', 'recipeId_en': '27795', 'campaignId': id},
-  'sendAt': '2026-12-09T18:30:00.000Z',
-  'createdAt': '2026-12-09T16:00:00.000Z',
-  'createdBy': {'email': 'sara@gokitch.com', 'name': 'Sara Ali'},
-  'sentAt': null,
-  'messageId': null,
-  'error': null,
-  'cancelledAt': null,
-  'cancelledBy': null,
-};
 
 void main() {
   group('campaignFromJson', () {
@@ -126,17 +99,20 @@ void main() {
   });
 
   test('a draft sends UTC times, trimmed text and what was picked', () {
+    // The picker gives local times; the API wants UTC.
+    final local = DateTime(2026, 12, 10, 9);
     final json = campaignDraftToJson(
       CampaignDraft(
         id: 'id',
         audience: Audience.ios,
         target: fattahTarget,
         content: const PushContent(title: ' Hi ', body: 'There', imageUrl: ''),
-        sendAt: DateTime.utc(2026, 12, 10, 9),
+        sendAt: local,
       ),
     );
     expect(json['audience'], 'ios');
-    expect(json['sendAt'], '2026-12-10T09:00:00.000Z');
+    expect(json['sendAt'], local.toUtc().toIso8601String());
+    expect(json['sendAt'], endsWith('Z'));
     expect(json['content'], {'title': 'Hi', 'body': 'There', 'imageUrl': null});
     expect(json['target'], {
       'kind': 'recipe',
@@ -145,6 +121,29 @@ void main() {
     });
     final picked = json['picked']! as Map<String, Object?>;
     expect((picked['en']! as Map)['title'], fattahEn.title);
+  });
+
+  test('a template reads its audience', () {
+    final template = templateFromJson(templateJson(audience: 'ios'));
+
+    expect(template.audience, Audience.ios);
+    expect(template.name, 'Weekly recipes');
+    expect(template.target.en?.title, 'Mexican Chicken Fattah');
+  });
+
+  test('a template draft sends its audience and a trimmed name', () {
+    final json = templateDraftToJson(
+      TemplateDraft(
+        id: 'id',
+        name: '  Weekly recipes ',
+        audience: Audience.android,
+        target: fattahTarget,
+        content: hello,
+      ),
+    );
+
+    expect(json['name'], 'Weekly recipes');
+    expect(json['audience'], 'android');
   });
 
   test('a send-now draft has no sendAt', () {

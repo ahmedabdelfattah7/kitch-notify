@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/util/text_direction.dart';
 import '../../../../l10n/app_localizations.dart';
 
 enum _Platform { android, ios }
@@ -178,18 +179,27 @@ class _Bubble extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            Text(
-              title,
-              maxLines: ios ? 1 : 2,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.titleSmall?.copyWith(color: textColor),
+            // Full width, in the text's own direction, as phones show it.
+            SizedBox(
+              width: double.infinity,
+              child: Text(
+                title,
+                textDirection: textDirectionOf(title),
+                maxLines: ios ? 1 : 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleSmall?.copyWith(color: textColor),
+              ),
             ),
             const SizedBox(height: 2),
-            Text(
-              body,
-              maxLines: ios ? 4 : 3,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodySmall?.copyWith(color: textColor),
+            SizedBox(
+              width: double.infinity,
+              child: Text(
+                body,
+                textDirection: textDirectionOf(body),
+                maxLines: ios ? 4 : 3,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall?.copyWith(color: textColor),
+              ),
             ),
             if (imageUrl case final String url) ...[
               const SizedBox(height: 10),
@@ -200,6 +210,8 @@ class _Bubble extends StatelessWidget {
                   // perf-ignore: PERF-004 one preview image; the sender's own URL
                   child: Image.network(
                     url,
+                    // The image field above already says what it is.
+                    excludeFromSemantics: true,
                     fit: BoxFit.cover,
                     webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
                     errorBuilder: (context, error, stack) => ColoredBox(

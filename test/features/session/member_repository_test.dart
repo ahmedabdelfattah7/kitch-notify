@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kitch_notify/core/error/failure.dart';
 import 'package:kitch_notify/core/network/api_client.dart';
@@ -7,34 +6,13 @@ import 'package:kitch_notify/features/session/data/repositories/member_repositor
 import 'package:kitch_notify/features/session/data/sources/member_remote_source.dart';
 import 'package:kitch_notify/features/session/domain/entities/member.dart';
 
-/// Answers every request with [status] and [body], without a network.
-final class _FakeAdapter implements HttpClientAdapter {
-  _FakeAdapter(this.status, this.body);
-
-  final int status;
-  final String body;
-
-  @override
-  Future<ResponseBody> fetch(
-    RequestOptions options,
-    Stream<List<int>>? requestStream,
-    Future<void>? cancelFuture,
-  ) async => ResponseBody.fromString(
-    body,
-    status,
-    headers: {
-      Headers.contentTypeHeader: [Headers.jsonContentType],
-    },
-  );
-
-  @override
-  void close({bool force = false}) {}
-}
+import '../../helpers/fake_http.dart';
 
 MemberRepositoryImpl repoAnswering(int status, String body) {
-  final dio = Dio(BaseOptions(baseUrl: 'http://test/api'))
-    ..httpClientAdapter = _FakeAdapter(status, body);
-  return MemberRepositoryImpl(MemberRemoteSource(ApiClient.withDio(dio)));
+  final adapter = FakeHttpAdapter(status: status, body: body);
+  return MemberRepositoryImpl(
+    MemberRemoteSource(ApiClient.withDio(dioOver(adapter))),
+  );
 }
 
 void main() {
@@ -81,5 +59,33 @@ void main() {
       '{"unexpected":true}',
     ).fetchCurrentMember();
     expect((result as FailureResult<Member>).failure.kind, FailureKind.server);
+  });
+
+  group('push status', () {
+    Future<PushStatus> pushFrom(String push) async {
+      final result = await repoAnswering(
+        200,
+        '{"email":"sara@gokitch.com","name":"Sara","role":"sender"$push}',
+      ).fetchCurrentMember();
+      return (result as Success<Member>).value.push;
+    }
+
+    test('live mode with a working key sends for real', () async {
+      final push = await pushFrom(',"push":{"mode":"live","ready":true}');
+      expect(push.live, isTrue);
+      expect(push.ready, isTrue);
+    });
+
+    test('dry-run mode is ready but not live', () async {
+      final push = await pushFrom(',"push":{"mode":"dry_run","ready":true}');
+      expect(push.live, isFalse);
+      expect(push.ready, isTrue);
+    });
+
+    test('a body without push status means sending is off', () async {
+      final push = await pushFrom('');
+      expect(push.ready, isFalse);
+      expect(push.live, isFalse);
+    });
   });
 }

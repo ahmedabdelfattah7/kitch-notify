@@ -13,6 +13,39 @@ class SetupNeededApp extends StatelessWidget {
   final AppConfig config;
 
   @override
+  Widget build(BuildContext context) => _StartupMessageApp(
+    icon: Icons.build_circle_outlined,
+    title: (l10n) => l10n.setupNeededTitle,
+    message: (l10n) => l10n.setupNeededMessage(config.environment),
+  );
+}
+
+/// Shown instead of the app when starting it failed (Firebase blocked by an
+/// extension or a network filter, storage unavailable), so the tab doesn't
+/// stay blank.
+class StartupFailedApp extends StatelessWidget {
+  const StartupFailedApp({super.key});
+
+  @override
+  Widget build(BuildContext context) => _StartupMessageApp(
+    icon: Icons.error_outline,
+    title: (l10n) => l10n.startupFailedTitle,
+    message: (l10n) => l10n.startupFailedMessage,
+  );
+}
+
+class _StartupMessageApp extends StatelessWidget {
+  const _StartupMessageApp({
+    required this.icon,
+    required this.title,
+    required this.message,
+  });
+
+  final IconData icon;
+  final String Function(AppLocalizations l10n) title;
+  final String Function(AppLocalizations l10n) message;
+
+  @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -36,19 +69,16 @@ class SetupNeededApp extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
-                        Icons.build_circle_outlined,
-                        size: 48,
-                        color: AppColors.warning,
-                      ),
+                      Icon(icon, size: 48, color: AppColors.warning),
                       const SizedBox(height: 16),
                       Text(
-                        l10n.setupNeededTitle,
+                        title(l10n),
+                        textAlign: TextAlign.center,
                         style: theme.textTheme.headlineMedium,
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        l10n.setupNeededMessage(config.environment),
+                        message(l10n),
                         textAlign: TextAlign.center,
                         style: theme.textTheme.bodyLarge,
                       ),

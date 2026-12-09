@@ -170,6 +170,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get backToOverview => 'العودة إلى النظرة العامة';
 
   @override
+  String get startupFailedTitle => 'تعذّر تشغيل Kitch Notify';
+
+  @override
+  String get startupFailedMessage =>
+      'منعه شيء من التحميل، مثل إضافة في المتصفح أو مرشّح للشبكة. أعد تحميل الصفحة، وإن تكرر ذلك فأخبر الفريق.';
+
+  @override
   String get setupNeededTitle => 'الإعداد مطلوب';
 
   @override
@@ -443,7 +450,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bodyLongWarning => 'تُقطع الرسائل الطويلة على شاشة القفل.';
 
   @override
-  String get imageNotHttps => 'استخدم رابطًا يبدأ بـ https://';
+  String get imageNotHttps => 'استخدم رابطًا يبدأ بـ ⁨https://⁩';
 
   @override
   String get imageTooLong => 'هذا الرابط طويل جدًا.';
@@ -529,6 +536,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get remove => 'إزالة';
+
+  @override
+  String removeNamed(String name) {
+    return 'إزالة $name';
+  }
+
+  @override
+  String deleteNamed(String name) {
+    return 'حذف $name';
+  }
+
+  @override
+  String get memberRole => 'الدور';
+
+  @override
+  String memberRoleOf(String name) {
+    return 'دور $name';
+  }
 
   @override
   String get refresh => 'تحديث';
@@ -702,6 +727,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errorCannotRemoveSelf => 'لا يمكنك إزالة نفسك.';
+
+  @override
+  String get errorCannotChangeSelf =>
+      'لا يمكنك تغيير دورك بنفسك. اطلب ذلك من مسؤول آخر.';
+
+  @override
+  String get errorInterrupted =>
+      'توقف الإرسال قبل حفظ النتيجة، فربما وصل الإشعار وربما لم يصل. راجع تقارير المراسلة في Firebase قبل إرساله مجددًا.';
 
   @override
   String get errorBootstrapAdmin =>

@@ -33,6 +33,9 @@ final class FakeAuthRepository implements AuthRepository {
 
   void emit(AuthUser? user) => _users.add(user);
 
+  /// Makes the auth stream report an error, as Firebase can.
+  void emitError(Object error) => _users.addError(error);
+
   @override
   Stream<AuthUser?> authStateChanges() => _users.stream;
 

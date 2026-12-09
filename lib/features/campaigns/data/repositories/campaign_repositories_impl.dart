@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../../../core/error/failure.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/result/result.dart';
@@ -20,14 +22,33 @@ Future<Result<T>> _guard<T>(Future<T> Function() call) async {
   }
 }
 
+/// [_guard], then tells [changes] listeners the data may have moved. Even a
+/// failure can mean that (a 409, or a timeout after the server acted).
+Future<Result<T>> _changing<T>(
+  StreamController<void> changes,
+  Future<T> Function() call,
+) async {
+  final result = await _guard(call);
+  changes.add(null);
+  return result;
+}
+
 final class CampaignRepositoryImpl implements CampaignRepository {
-  const CampaignRepositoryImpl(this._remote);
+  CampaignRepositoryImpl(this._remote);
 
   final CampaignRemoteSource _remote;
+  final _changes = StreamController<void>.broadcast();
+
+  @override
+  Stream<void> get changes => _changes.stream;
+
+  /// Closes [changes]; the app's repositories live until it closes.
+  // err-ignore: ERR-004 closes a stream controller; no I/O
+  Future<void> dispose() => _changes.close();
 
   @override
   Future<Result<Campaign>> create(CampaignDraft draft) =>
-      _guard(() => _remote.create(draft));
+      _changing(_changes, () => _remote.create(draft));
 
   @override
   Future<Result<TestSendResult>> sendTest({
@@ -54,16 +75,24 @@ final class CampaignRepositoryImpl implements CampaignRepository {
 
   @override
   Future<Result<Campaign>> cancel(String id) =>
-      _guard(() => _remote.cancel(id));
+      _changing(_changes, () => _remote.cancel(id));
 
   @override
   Future<Result<OverviewStats>> overview() => _guard(_remote.overview);
 }
 
 final class TemplateRepositoryImpl implements TemplateRepository {
-  const TemplateRepositoryImpl(this._remote);
+  TemplateRepositoryImpl(this._remote);
 
   final TemplateRemoteSource _remote;
+  final _changes = StreamController<void>.broadcast();
+
+  @override
+  Stream<void> get changes => _changes.stream;
+
+  /// Closes [changes]; the app's repositories live until it closes.
+  // err-ignore: ERR-004 closes a stream controller; no I/O
+  Future<void> dispose() => _changes.close();
 
   @override
   Future<Result<List<NotificationTemplate>>> all() => _guard(_remote.all);
@@ -74,14 +103,15 @@ final class TemplateRepositoryImpl implements TemplateRepository {
 
   @override
   Future<Result<NotificationTemplate>> create(TemplateDraft draft) =>
-      _guard(() => _remote.create(draft));
+      _changing(_changes, () => _remote.create(draft));
 
   @override
   Future<Result<NotificationTemplate>> update(TemplateDraft draft) =>
-      _guard(() => _remote.update(draft));
+      _changing(_changes, () => _remote.update(draft));
 
   @override
-  Future<Result<void>> delete(String id) => _guard(() => _remote.delete(id));
+  Future<Result<void>> delete(String id) =>
+      _changing(_changes, () => _remote.delete(id));
 }
 
 final class TeamRepositoryImpl implements TeamRepository {

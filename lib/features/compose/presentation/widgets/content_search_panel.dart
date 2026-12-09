@@ -148,6 +148,7 @@ class _SearchBodyState extends State<_SearchBody> {
             ContentSearchLoaded(:final items, :final query, :final language) =>
               _Results(
                 kind: widget.kind,
+                language: language,
                 items: items,
                 showPopularLabel: query.isEmpty,
                 onTap: (item) => widget.onPicked(item, language),
@@ -177,12 +178,14 @@ class _Note extends StatelessWidget {
 class _Results extends StatelessWidget {
   const _Results({
     required this.kind,
+    required this.language,
     required this.items,
     required this.showPopularLabel,
     required this.onTap,
   });
 
   final ContentKind kind;
+  final ContentLanguage language;
   final List<ContentItem> items;
   final bool showPopularLabel;
   final ValueChanged<ContentItem> onTap;
@@ -226,6 +229,9 @@ class _Results extends StatelessWidget {
                   ),
                   title: Text(
                     item.title,
+                    textDirection: language == ContentLanguage.ar
+                        ? TextDirection.rtl
+                        : TextDirection.ltr,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),

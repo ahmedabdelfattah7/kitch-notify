@@ -17,15 +17,10 @@ type TeamMember = {
   addedBy: Person | null;
 };
 
+/** The `:email` path parameter, which Hono has already URL-decoded. */
 const EmailParam = z
   .string()
-  .transform((raw) => {
-    try {
-      return decodeURIComponent(raw).trim().toLowerCase();
-    } catch {
-      return '';
-    }
-  })
+  .transform((raw) => raw.trim().toLowerCase())
   .pipe(z.email().max(254));
 
 const PutBody = z.object({
@@ -77,6 +72,8 @@ export function registerMemberRoutes(app: Hono<ApiEnv>, deps: AppDeps) {
       const body = PutBody.safeParse(await jsonBody(c.req));
       if (!email.success || !body.success) return c.json({ error: 'invalid_request' }, 400);
       if (deps.isBootstrapAdmin(email.data)) return c.json({ error: 'bootstrap_admin' }, 409);
+      // Like removing yourself: a slip would lock you out of this page.
+      if (email.data === c.var.member.email) return c.json({ error: 'cannot_change_self' }, 409);
 
       const existing = (await deps.team.list()).find((record) => record.email === email.data);
       const keepAdded = existing && !existing.disabled;

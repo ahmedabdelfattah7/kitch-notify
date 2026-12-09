@@ -65,117 +65,136 @@ class OverviewView extends StatelessWidget {
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(32),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          PageHeading(
-            title: l10n.overviewGreeting(name),
-            subtitle: l10n.overviewIntro,
-            action: FilledButton.icon(
-              onPressed: () => context.go(Routes.compose),
-              icon: const Icon(Icons.add, size: 18),
-              label: Text(l10n.navCompose),
-            ),
-          ),
-          const SizedBox(height: 28),
-          _Grid(
-            children: switch (stats) {
-              Loaded(:final value) => [
-                _StatCard(
-                  icon: Icons.send_outlined,
-                  label: l10n.statSentThisWeek,
-                  value: '${value.sentLast7Days}',
-                ),
-                _StatCard(
-                  icon: Icons.event_outlined,
-                  label: l10n.statScheduled,
-                  value: '${value.scheduledCount}',
-                  onTap: () => context.go(Routes.scheduled),
-                ),
-                _StatCard(
-                  icon: Icons.upcoming_outlined,
-                  label: l10n.statNext,
-                  value: switch (value.nextScheduled) {
-                    final next? => formatDateTime(context, next.when),
-                    null => l10n.statNothingScheduled,
-                  },
-                  small: true,
-                  onTap: switch (value.nextScheduled) {
-                    final next? => () => context.go(
-                      campaignDetailPath(next.id),
-                    ),
-                    null => null,
-                  },
-                ),
-              ],
-              _ => [
-                for (final label in [
-                  l10n.statSentThisWeek,
-                  l10n.statScheduled,
-                  l10n.statNext,
-                ])
-                  _StatCard(
-                    icon: Icons.more_horiz,
-                    label: label,
-                    value: stats is Loading ? '…' : '—',
-                  ),
-              ],
-            },
-          ),
-          const SizedBox(height: 28),
-          Row(
+      child: Align(
+        alignment: AlignmentDirectional.topStart,
+        child: ConstrainedBox(
+          // Readable on wide monitors, like the other pages' PageBody.
+          constraints: const BoxConstraints(maxWidth: 1100),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: Text(
-                  l10n.overviewRecentTitle,
-                  style: theme.textTheme.titleLarge,
-                ),
-              ),
-              TextButton(
-                onPressed: () => context.go(Routes.history),
-                child: Text(l10n.seeAll),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Card(
-            margin: EdgeInsets.zero,
-            clipBehavior: Clip.antiAlias,
-            child: switch (stats) {
-              Loading() => const Padding(
-                padding: EdgeInsets.all(40),
-                child: Center(child: CircularProgressIndicator()),
-              ),
-              LoadFailed(:final failure) => ListMessage(
-                icon: Icons.cloud_off_outlined,
-                message: l10n.campaignFailure(failure),
-                actionLabel: l10n.retry,
-                onAction: context.read<OverviewCubit>().load,
-                isError: true,
-              ),
-              Loaded(value: OverviewStats(recent: [])) => ListMessage(
-                icon: Icons.notifications_none,
-                message: l10n.historyEmpty,
-                actionLabel: l10n.navCompose,
-                onAction: () => context.go(Routes.compose),
-              ),
-              Loaded(value: OverviewStats(:final recent)) => Column(
-                children: [
-                  for (final (index, campaign) in recent.indexed) ...[
-                    if (index > 0) const Divider(height: 1),
-                    CampaignTile(
-                      key: ValueKey(campaign.id),
-                      campaign: campaign,
-                      onTap: () => context.go(campaignDetailPath(campaign.id)),
+              PageHeading(
+                title: l10n.overviewGreeting(name),
+                subtitle: l10n.overviewIntro,
+                action: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      tooltip: l10n.refresh,
+                      onPressed: context.read<OverviewCubit>().load,
+                      icon: const Icon(Icons.refresh),
+                    ),
+                    const SizedBox(width: 8),
+                    FilledButton.icon(
+                      onPressed: () => context.go(Routes.compose),
+                      icon: const Icon(Icons.add, size: 18),
+                      label: Text(l10n.navCompose),
                     ),
                   ],
+                ),
+              ),
+              const SizedBox(height: 28),
+              _Grid(
+                children: switch (stats) {
+                  Loaded(:final value) => [
+                    _StatCard(
+                      icon: Icons.send_outlined,
+                      label: l10n.statSentThisWeek,
+                      value: '${value.sentLast7Days}',
+                    ),
+                    _StatCard(
+                      icon: Icons.event_outlined,
+                      label: l10n.statScheduled,
+                      value: '${value.scheduledCount}',
+                      onTap: () => context.go(Routes.scheduled),
+                    ),
+                    _StatCard(
+                      icon: Icons.upcoming_outlined,
+                      label: l10n.statNext,
+                      value: switch (value.nextScheduled) {
+                        final next? => formatDateTime(context, next.when),
+                        null => l10n.statNothingScheduled,
+                      },
+                      small: true,
+                      onTap: switch (value.nextScheduled) {
+                        final next? => () => context.go(
+                          campaignDetailPath(next.id),
+                        ),
+                        null => null,
+                      },
+                    ),
+                  ],
+                  _ => [
+                    for (final label in [
+                      l10n.statSentThisWeek,
+                      l10n.statScheduled,
+                      l10n.statNext,
+                    ])
+                      _StatCard(
+                        icon: Icons.more_horiz,
+                        label: label,
+                        value: stats is Loading ? '…' : '—',
+                      ),
+                  ],
+                },
+              ),
+              const SizedBox(height: 28),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.overviewRecentTitle,
+                      style: theme.textTheme.titleLarge,
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => context.go(Routes.history),
+                    child: Text(l10n.seeAll),
+                  ),
                 ],
               ),
-            },
+              const SizedBox(height: 12),
+              Card(
+                margin: EdgeInsets.zero,
+                clipBehavior: Clip.antiAlias,
+                child: switch (stats) {
+                  Loading() => const Padding(
+                    padding: EdgeInsets.all(40),
+                    child: Center(child: CircularProgressIndicator()),
+                  ),
+                  LoadFailed(:final failure) => ListMessage(
+                    icon: Icons.cloud_off_outlined,
+                    message: l10n.campaignFailure(failure),
+                    actionLabel: l10n.retry,
+                    onAction: context.read<OverviewCubit>().load,
+                    isError: true,
+                  ),
+                  Loaded(value: OverviewStats(recent: [])) => ListMessage(
+                    icon: Icons.notifications_none,
+                    message: l10n.historyEmpty,
+                    actionLabel: l10n.navCompose,
+                    onAction: () => context.go(Routes.compose),
+                  ),
+                  Loaded(value: OverviewStats(:final recent)) => Column(
+                    children: [
+                      for (final (index, campaign) in recent.indexed) ...[
+                        if (index > 0) const Divider(height: 1),
+                        CampaignTile(
+                          key: ValueKey(campaign.id),
+                          campaign: campaign,
+                          onTap: () =>
+                              context.go(campaignDetailPath(campaign.id)),
+                        ),
+                      ],
+                    ],
+                  ),
+                },
+              ),
+              const SizedBox(height: 28),
+              _Grid(children: cards),
+            ],
           ),
-          const SizedBox(height: 28),
-          _Grid(children: cards),
-        ],
+        ),
       ),
     );
   }

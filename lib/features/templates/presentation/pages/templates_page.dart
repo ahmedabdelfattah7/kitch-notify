@@ -210,7 +210,7 @@ class _TemplateTile extends StatelessWidget {
               )
             else
               IconButton(
-                tooltip: l10n.delete,
+                tooltip: l10n.deleteNamed(template.name),
                 onPressed: () => _confirmDelete(context),
                 icon: const Icon(Icons.delete_outline),
               ),

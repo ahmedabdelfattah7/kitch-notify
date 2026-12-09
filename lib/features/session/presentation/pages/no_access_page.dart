@@ -59,9 +59,11 @@ class NoAccessPage extends StatelessWidget {
             onPressed: cubit.retry,
           ),
           const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            height: 50,
+          ConstrainedBox(
+            constraints: const BoxConstraints(
+              minWidth: double.infinity,
+              minHeight: 50,
+            ),
             child: OutlinedButton(
               onPressed: cubit.signOut,
               child: Text(l10n.useAnotherAccount),

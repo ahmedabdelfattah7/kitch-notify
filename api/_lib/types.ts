@@ -126,6 +126,8 @@ export interface CampaignStore {
   page(limit: number, cursor: HistoryCursor | null): Promise<CampaignRecord[]>;
   /** Every campaign with status `scheduled`, in any order. */
   scheduled(): Promise<CampaignRecord[]>;
+  /** Every campaign with status `sending`, in any order. */
+  sending(): Promise<CampaignRecord[]>;
   /** Campaigns created at or after [since] (ISO), in any order. */
   createdSince(since: string): Promise<CampaignRecord[]>;
   /** Campaigns with `sentAt` at or after [since] (ISO), in any order. */

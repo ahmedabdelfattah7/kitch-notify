@@ -61,13 +61,19 @@ class SidebarBrandHeader extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 2),
+                  // Spaced capitals for Latin only (see SideNavSection).
                   Text(
-                    l10n.panelSubtitle.toUpperCase(),
-                    style: const TextStyle(
+                    Directionality.of(context) == TextDirection.ltr
+                        ? l10n.panelSubtitle.toUpperCase()
+                        : l10n.panelSubtitle,
+                    style: TextStyle(
                       color: SidebarPalette.sectionHeader,
                       fontSize: 10,
                       fontWeight: FontWeight.w600,
-                      letterSpacing: 1,
+                      letterSpacing:
+                          Directionality.of(context) == TextDirection.ltr
+                          ? 1
+                          : 0,
                     ),
                   ),
                 ],
