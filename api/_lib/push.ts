@@ -1,7 +1,7 @@
 import type { Message } from 'firebase-admin/messaging';
 
 import { readPushMode } from './env.js';
-import { createFcmSender, readSenderKeyPath, type FcmSender } from './notification/fcm-sender.js';
+import { createFcmSender, readSenderKeySource, type FcmSender } from './notification/fcm-sender.js';
 import type { PushService } from './types.js';
 
 /** A send that failed; [code] is safe to return and store. */
@@ -23,9 +23,10 @@ export function pushErrorCode(err: unknown): PushError['code'] {
 }
 
 /**
- * Sends through the Kitch app project whose key GOOGLE_APPLICATION_CREDENTIALS
- * points at. The key loads on first use; until it loads, [PushService.ready]
- * is false. In dry-run mode every send passes FCM's `dryRun`.
+ * Sends through the Kitch app project whose key is in FIREBASE_SA_KITCH (Vercel)
+ * or at the GOOGLE_APPLICATION_CREDENTIALS path (local). The key loads on first
+ * use; until it loads, [PushService.ready] is false. In dry-run mode every send
+ * passes FCM's `dryRun`.
  */
 export function livePush(env: NodeJS.ProcessEnv = process.env): PushService {
   const mode = readPushMode(env);
@@ -35,7 +36,7 @@ export function livePush(env: NodeJS.ProcessEnv = process.env): PushService {
   const load = (): FcmSender | null => {
     if (sender) return sender;
     try {
-      sender = createFcmSender(readSenderKeyPath(env));
+      sender = createFcmSender(readSenderKeySource(env));
     } catch (err) {
       if (!warned) {
         // ConfigError messages never include the key's contents.

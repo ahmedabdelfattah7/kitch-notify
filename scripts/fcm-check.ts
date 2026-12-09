@@ -59,7 +59,7 @@ if (mode & 0o077) {
 
 const sender = (() => {
   try {
-    return createFcmSender(keyPath);
+    return createFcmSender({ from: 'file', path: keyPath });
   } catch (error) {
     console.log(`  FAIL  ${(error as Error).message}`);
     process.exit(1);

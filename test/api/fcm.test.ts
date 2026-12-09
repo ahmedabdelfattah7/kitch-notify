@@ -7,7 +7,11 @@ import { afterAll, describe, expect, it } from 'vitest';
 
 import { ConfigError } from '../../api/_lib/env.js';
 import { buildFcmMessage, KITCH_AUDIENCES } from '../../api/_lib/notification/fcm-message.js';
-import { createFcmSender, readSenderKeyPath } from '../../api/_lib/notification/fcm-sender.js';
+import {
+  createFcmSender,
+  readSenderKeyPath,
+  readSenderKeySource,
+} from '../../api/_lib/notification/fcm-sender.js';
 import { buildNotificationData } from '../../api/_lib/notification/tap-target.js';
 
 describe('buildFcmMessage', () => {
@@ -77,7 +81,11 @@ describe('createFcmSender', () => {
   const keyFile = (name: string, contents: unknown) => {
     const path = join(dir, name);
     writeFileSync(path, typeof contents === 'string' ? contents : JSON.stringify(contents));
-    return path;
+    return { from: 'file', path } as const;
+  };
+  const keySecret = (contents: unknown) => {
+    const text = typeof contents === 'string' ? contents : JSON.stringify(contents);
+    return { from: 'secret', base64: Buffer.from(text).toString('base64') } as const;
   };
   const account = (projectId: string) => ({
     type: 'service_account',
@@ -94,6 +102,21 @@ describe('createFcmSender', () => {
     );
   });
 
+  it('takes the key from the FIREBASE_SA_KITCH secret or the file path, never both', () => {
+    expect(readSenderKeySource({ FIREBASE_SA_KITCH: ' abc= ' })).toEqual({
+      from: 'secret',
+      base64: 'abc=',
+    });
+    expect(readSenderKeySource({ GOOGLE_APPLICATION_CREDENTIALS: '/keys/k.json' })).toEqual({
+      from: 'file',
+      path: '/keys/k.json',
+    });
+    expect(() => readSenderKeySource({})).toThrow(ConfigError);
+    expect(() =>
+      readSenderKeySource({ FIREBASE_SA_KITCH: 'abc=', GOOGLE_APPLICATION_CREDENTIALS: '/k.json' }),
+    ).toThrow('not both');
+  });
+
   it('loads a Kitch app key without calling Google', () => {
     const sender = createFcmSender(keyFile('staging.json', account('kitch-staging-f359e')));
 
@@ -101,19 +124,38 @@ describe('createFcmSender', () => {
     expect(sender.clientEmail).toBe('sender@kitch-staging-f359e.iam.gserviceaccount.com');
   });
 
+  it('loads a Kitch app key from the base64 secret', () => {
+    const sender = createFcmSender(keySecret(account('kitch-app-30fd7')));
+
+    expect(sender.projectId).toBe('kitch-app-30fd7');
+  });
+
   it('refuses a key for another project', () => {
     expect(() => createFcmSender(keyFile('other.json', account('kitch-notify')))).toThrow(
       'not a service account key for a Kitch app project',
     );
+    expect(() => createFcmSender(keySecret(account('kitch-notify')))).toThrow(
+      'not a service account key for a Kitch app project',
+    );
   });
 
-  it('never puts the file contents in its errors', () => {
-    const leaky = keyFile('broken.json', `{"private_key": "TOP-SECRET-VALUE"`);
-    const missing = join(dir, 'missing.json');
+  it('explains a secret that holds raw JSON instead of base64', () => {
+    const raw = { from: 'secret', base64: JSON.stringify(account('kitch-app-30fd7')) } as const;
 
-    for (const path of [leaky, missing]) {
+    expect(() => createFcmSender(raw)).toThrow('set the base64 of the key file');
+  });
+
+  it('never puts the key contents in its errors', () => {
+    const sources = [
+      keyFile('broken.json', `{"private_key": "TOP-SECRET-VALUE"`),
+      { from: 'file', path: join(dir, 'missing.json') } as const,
+      keySecret(`{"private_key": "TOP-SECRET-VALUE"`),
+      { from: 'secret', base64: '{"private_key": "TOP-SECRET-VALUE"}' } as const,
+    ];
+
+    for (const source of sources) {
       try {
-        createFcmSender(path);
+        createFcmSender(source);
         expect.unreachable();
       } catch (error) {
         expect(error).toBeInstanceOf(ConfigError);

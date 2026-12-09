@@ -34,38 +34,69 @@ export type FcmSender = {
 };
 
 /**
- * The Kitch service account key's path, from GOOGLE_APPLICATION_CREDENTIALS.
- * The key is only ever loaded from that file: never from the repo, the app
+ * Where the Kitch service account key comes from: on Vercel, the base64 of the
+ * key file in the FIREBASE_SA_KITCH secret; on a developer machine, a file
+ * whose path is in GOOGLE_APPLICATION_CREDENTIALS. Never the repo, the app
  * bundle or a hard-coded value.
  */
+export type SenderKeySource =
+  | { readonly from: 'secret'; readonly base64: string }
+  | { readonly from: 'file'; readonly path: string };
+
+/** Reads which key source is configured. Setting both is refused. */
+export function readSenderKeySource(env: NodeJS.ProcessEnv = process.env): SenderKeySource {
+  const secret = env['FIREBASE_SA_KITCH']?.trim();
+  const path = env['GOOGLE_APPLICATION_CREDENTIALS']?.trim();
+  if (secret && path) {
+    throw new ConfigError('Set FIREBASE_SA_KITCH or GOOGLE_APPLICATION_CREDENTIALS, not both');
+  }
+  if (secret) return { from: 'secret', base64: secret };
+  if (path) return { from: 'file', path: resolve(path) };
+  throw new ConfigError(
+    'No push key: set FIREBASE_SA_KITCH (Vercel) or GOOGLE_APPLICATION_CREDENTIALS (local)',
+  );
+}
+
+/** The key file's path from GOOGLE_APPLICATION_CREDENTIALS, for local checks. */
 export function readSenderKeyPath(env: NodeJS.ProcessEnv = process.env): string {
   const raw = env['GOOGLE_APPLICATION_CREDENTIALS']?.trim();
   if (!raw) throw new ConfigError('GOOGLE_APPLICATION_CREDENTIALS is not set');
   return resolve(raw);
 }
 
-/**
- * Loads the key at [keyPath] and returns a sender for its project. Errors
- * never include the file's contents.
- */
-export function createFcmSender(keyPath: string): FcmSender {
+/** Errors never include the key's contents. */
+function readKeyJson(source: SenderKeySource): unknown {
+  if (source.from === 'secret') {
+    if (source.base64.startsWith('{')) {
+      throw new ConfigError('FIREBASE_SA_KITCH holds raw JSON; set the base64 of the key file');
+    }
+    try {
+      return JSON.parse(Buffer.from(source.base64, 'base64').toString('utf8'));
+    } catch {
+      throw new ConfigError('FIREBASE_SA_KITCH is not base64 JSON');
+    }
+  }
   let text: string;
   try {
-    text = readFileSync(keyPath, 'utf8');
+    text = readFileSync(source.path, 'utf8');
   } catch {
     throw new ConfigError('The service account key file cannot be read');
   }
-  let json: unknown;
   try {
-    json = JSON.parse(text);
+    return JSON.parse(text);
   } catch {
     throw new ConfigError('The service account key file is not JSON');
   }
-  const parsed = ServiceAccountKey.safeParse(json);
+}
+
+/**
+ * Loads the key from [source] and returns a sender for its project. Errors
+ * never include the key's contents.
+ */
+export function createFcmSender(source: SenderKeySource): FcmSender {
+  const parsed = ServiceAccountKey.safeParse(readKeyJson(source));
   if (!parsed.success) {
-    throw new ConfigError(
-      'The key file is not a service account key for a Kitch app project',
-    );
+    throw new ConfigError('The key is not a service account key for a Kitch app project');
   }
 
   const { project_id: projectId, client_email: clientEmail, private_key } = parsed.data;

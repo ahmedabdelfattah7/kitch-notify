@@ -99,11 +99,16 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
 }
 
 /**
- * Whether sends reach phones. Only `KITCH_PUSH_LIVE=true` makes them real;
- * anything else sends with FCM's dry run (checked, never delivered).
+ * Whether sends reach phones. The production deployment on Vercel sends for
+ * real; everywhere else (previews, a developer machine) sends with FCM's dry
+ * run, checked and never delivered. `KITCH_PUSH_LIVE=true` or `false`
+ * overrides that.
  */
 export function readPushMode(env: NodeJS.ProcessEnv = process.env): 'live' | 'dry_run' {
-  return env['KITCH_PUSH_LIVE']?.trim() === 'true' ? 'live' : 'dry_run';
+  const flag = env['KITCH_PUSH_LIVE']?.trim();
+  if (flag === 'true') return 'live';
+  if (flag === 'false') return 'dry_run';
+  return env['VERCEL_ENV'] === 'production' ? 'live' : 'dry_run';
 }
 
 /** The secret the external timer sends to /api/cron/dispatch; null when unset. */

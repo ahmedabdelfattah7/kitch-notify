@@ -24,18 +24,18 @@ process.env['GCLOUD_PROJECT'] ??= 'demo-kitch-notify';
 const { createApp } = await import('../api/_lib/app.js');
 const { firebaseDeps } = await import('../api/_lib/firebase.js');
 const { liveContentSource } = await import('../api/_lib/content/live.js');
-const { createFcmSender, readSenderKeyPath } = await import('../api/_lib/notification/fcm-sender.js');
+const { createFcmSender, readSenderKeySource } = await import('../api/_lib/notification/fcm-sender.js');
 const { livePush } = await import('../api/_lib/push.js');
 const { readCronSecret } = await import('../api/_lib/env.js');
 const { dispatchDue } = await import('../api/_lib/cron.js');
 
-/** Loads the push key by path, so a bad setup shows at start. Sends nothing. */
+/** Loads the push key, so a bad setup shows at start. Sends nothing. */
 function senderStatus(): string {
-  if (!process.env['GOOGLE_APPLICATION_CREDENTIALS']) {
+  if (!process.env['GOOGLE_APPLICATION_CREDENTIALS'] && !process.env['FIREBASE_SA_KITCH']) {
     return 'not configured (GOOGLE_APPLICATION_CREDENTIALS in .env.local)';
   }
   try {
-    const sender = createFcmSender(readSenderKeyPath());
+    const sender = createFcmSender(readSenderKeySource());
     return `${sender.projectId} key loaded (check it: npm run fcm:check)`;
   } catch (error) {
     return `key not loaded: ${(error as Error).message}`;
@@ -95,7 +95,7 @@ serve({ fetch: app.fetch, port: PORT }, (info) => {
   console.log(
     'Push mode:',
     deps.push.mode === 'live'
-      ? 'LIVE (KITCH_PUSH_LIVE=true): sends reach real phones'
+      ? 'LIVE: sends reach real phones'
       : 'dry run (nothing is delivered)',
   );
   console.log('Scheduled sends: checked every minute by this server');

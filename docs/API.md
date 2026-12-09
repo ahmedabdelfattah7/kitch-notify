@@ -91,10 +91,11 @@ Audience to FCM target (production project `kitch-app-30fd7`):
 
 ## Push mode
 
-`KITCH_PUSH_LIVE=true` makes sends real. Anything else (the default, and
-always on the local dev server unless set) sends with FCM `dryRun`: Firebase
-validates the message and the key, and nobody receives it. Every campaign
-records the mode it was sent in.
+The production deployment on Vercel (`VERCEL_ENV=production`) sends for real.
+Everywhere else (preview deployments and the local dev server) sends with FCM
+`dryRun`: Firebase validates the message and the key, and nobody receives it.
+`KITCH_PUSH_LIVE=false` puts production in dry run; `KITCH_PUSH_LIVE=true`
+makes any environment real. Every campaign records the mode it was sent in.
 
 ## Routes
 

@@ -94,13 +94,15 @@ One-time setup (done by a person, in the consoles):
    |---|---|---|
    | `FIREBASE_SA_NOTIFY` | base64 service account JSON (kitch-notify) | Production |
    | `BOOTSTRAP_ADMIN_EMAILS` | first admin email(s), comma separated | Production |
+   | `FIREBASE_SA_KITCH` | base64 of a send-only Kitch app key (`kitch-app-30fd7`, role "Firebase Cloud Messaging API Admin") | Production |
+   | `KITCH_API_USER`, `KITCH_API_PASSWORD` | the Kitch app's API login, for the picker | Production |
+   | `CRON_SECRET` | random secret the scheduler sends (`openssl rand -hex 32`) | Production |
+   | `KITCH_PUSH_LIVE` | optional: production sends for real by default; `false` switches it to FCM dry run | Production |
 
-   Later milestones add send-only service accounts for the Kitch app
-   projects (`kitch-app-30fd7`, `kitch-staging-f359e`) and `CRON_SECRET`.
-   Keep the production key out of Preview deploys.
+   Mark them all Sensitive and keep them out of Preview deploys.
 
    **Locally**, the push sender loads the Kitch app's service account key by
-   path only: put the JSON in `.secrets/` (git-ignored, listed in
+   path (on Vercel it reads `FIREBASE_SA_KITCH` instead): put the JSON in `.secrets/` (git-ignored, listed in
    `.vercelignore`, never under `lib/` or `assets/`) and set
    `GOOGLE_APPLICATION_CREDENTIALS` to that path in `.env.local` (see
    `.env.example`). `npm run fcm:check` then proves the key loads, is not
