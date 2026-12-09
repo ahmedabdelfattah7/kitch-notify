@@ -10,6 +10,7 @@ import '../../../../core/router/routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_primary_button.dart';
 import '../../../../core/widgets/app_snackbar.dart';
+import '../../../../core/widgets/notification_preview.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../campaigns/domain/entities/campaign.dart';
 import '../../../campaigns/domain/repositories/campaign_repositories.dart';
@@ -22,7 +23,6 @@ import '../cubit/tap_target_cubit.dart';
 import '../widgets/audience_timing_card.dart';
 import '../widgets/compose_dialogs.dart';
 import '../widgets/message_card.dart';
-import '../widgets/notification_preview.dart';
 import '../widgets/tap_target_card.dart';
 
 /// Compose a notification: where it leads, what it says, who gets it and

@@ -1,8 +1,8 @@
 import '../../../../core/network/api_client.dart';
-import '../../domain/entities/content_item.dart';
-import '../../domain/entities/tap_target.dart';
-import '../models/content_item_dto.dart';
-import '../models/tap_target_dto.dart';
+import '../../../campaigns/data/models/content_item_dto.dart';
+import '../../../campaigns/data/models/tap_target_dto.dart';
+import '../../../campaigns/domain/entities/content_item.dart';
+import '../../../campaigns/domain/entities/tap_target.dart';
 
 /// Calls the dashboard API's content and payload endpoints.
 ///

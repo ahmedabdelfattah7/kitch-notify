@@ -1,11 +1,11 @@
-import '../../../compose/data/models/content_item_dto.dart';
-import '../../../compose/data/models/tap_target_dto.dart';
-import '../../../compose/domain/entities/content_item.dart';
-import '../../../compose/domain/entities/tap_target.dart';
 import '../../../session/domain/entities/member.dart';
 import '../../domain/entities/campaign.dart';
+import '../../domain/entities/content_item.dart';
 import '../../domain/entities/notification_template.dart';
+import '../../domain/entities/tap_target.dart';
 import '../../domain/entities/team_member.dart';
+import 'content_item_dto.dart';
+import 'tap_target_dto.dart';
 
 // Parsers and serializers for the campaign, template and team API
 // (docs/API.md). Parsers throw [FormatException] when a body doesn't match

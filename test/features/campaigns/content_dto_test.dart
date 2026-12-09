@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kitch_notify/features/compose/data/models/content_item_dto.dart';
-import 'package:kitch_notify/features/compose/data/models/tap_target_dto.dart';
-import 'package:kitch_notify/features/compose/domain/entities/content_item.dart';
-import 'package:kitch_notify/features/compose/domain/entities/tap_target.dart';
+import 'package:kitch_notify/features/campaigns/data/models/content_item_dto.dart';
+import 'package:kitch_notify/features/campaigns/data/models/tap_target_dto.dart';
+import 'package:kitch_notify/features/campaigns/domain/entities/content_item.dart';
+import 'package:kitch_notify/features/campaigns/domain/entities/tap_target.dart';
 
 import '../../helpers/content_fakes.dart';
 

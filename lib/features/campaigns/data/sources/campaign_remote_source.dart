@@ -1,11 +1,11 @@
 import '../../../../core/network/api_client.dart';
-import '../../../compose/data/models/tap_target_dto.dart';
-import '../../../compose/domain/entities/tap_target.dart';
 import '../../../session/domain/entities/member.dart';
 import '../../domain/entities/campaign.dart';
 import '../../domain/entities/notification_template.dart';
+import '../../domain/entities/tap_target.dart';
 import '../../domain/entities/team_member.dart';
 import '../models/campaign_json.dart';
+import '../models/tap_target_dto.dart';
 
 /// `/api/campaigns` and `/api/overview`. Throws `ApiException` on transport
 /// errors and [FormatException] on a malformed body.

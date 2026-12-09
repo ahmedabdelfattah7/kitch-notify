@@ -4,8 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kitch_notify/core/error/failure.dart';
 import 'package:kitch_notify/core/result/result.dart';
 import 'package:kitch_notify/features/campaigns/domain/entities/campaign.dart';
+import 'package:kitch_notify/features/campaigns/domain/entities/tap_target.dart';
 import 'package:kitch_notify/features/compose/domain/compose_validation.dart';
-import 'package:kitch_notify/features/compose/domain/entities/tap_target.dart';
 import 'package:kitch_notify/features/compose/presentation/cubit/compose_cubit.dart';
 
 import '../../helpers/campaign_fakes.dart';

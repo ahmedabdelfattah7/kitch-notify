@@ -1,12 +1,12 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kitch_notify/core/result/result.dart';
+import 'package:kitch_notify/core/widgets/notification_preview.dart';
 import 'package:kitch_notify/features/campaigns/domain/entities/campaign.dart';
+import 'package:kitch_notify/features/campaigns/domain/entities/content_item.dart';
 import 'package:kitch_notify/features/campaigns/domain/repositories/campaign_repositories.dart';
-import 'package:kitch_notify/features/compose/domain/entities/content_item.dart';
 import 'package:kitch_notify/features/compose/domain/repositories/content_repository.dart';
 import 'package:kitch_notify/features/compose/presentation/pages/compose_page.dart';
-import 'package:kitch_notify/features/compose/presentation/widgets/notification_preview.dart';
 import 'package:kitch_notify/features/session/domain/entities/member.dart';
 import 'package:kitch_notify/features/session/presentation/cubit/session_cubit.dart';
 import 'package:kitch_notify/l10n/app_localizations.dart';

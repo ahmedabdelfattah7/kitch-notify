@@ -6,9 +6,9 @@ import '../../../../core/error/failure_message.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/util/text_direction.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../compose/domain/entities/tap_target.dart';
-import '../../../compose/presentation/widgets/content_labels.dart';
 import '../../domain/entities/campaign.dart';
+import '../../domain/entities/tap_target.dart';
+import 'content_labels.dart';
 
 /// Labels shared by every screen that lists notifications.
 extension CampaignLabels on AppLocalizations {

@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/error/failure.dart';
 import '../../../../core/result/result.dart';
-import '../../domain/entities/content_item.dart';
+import '../../../campaigns/domain/entities/content_item.dart';
 import '../../domain/repositories/content_repository.dart';
 
 part 'content_search_state.dart';

@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:kitch_notify/core/error/failure.dart';
 import 'package:kitch_notify/core/result/result.dart';
-import 'package:kitch_notify/features/compose/domain/entities/content_item.dart';
-import 'package:kitch_notify/features/compose/domain/entities/tap_target.dart';
+import 'package:kitch_notify/features/campaigns/domain/entities/content_item.dart';
+import 'package:kitch_notify/features/campaigns/domain/entities/tap_target.dart';
 import 'package:kitch_notify/features/compose/domain/repositories/content_repository.dart';
 
 const fattahEn = ContentItem(id: '27795', title: 'Mexican Chicken Fattah');

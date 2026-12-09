@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart' show immutable;
 
-import '../../../compose/domain/entities/tap_target.dart';
 import 'campaign.dart';
+import 'tap_target.dart';
 
 /// A saved notification the team reuses. Its title and message may be
 /// empty: a template can be a starting point.

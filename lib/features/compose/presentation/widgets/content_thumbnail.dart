@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../domain/entities/content_item.dart';
-import 'content_labels.dart';
+import '../../../campaigns/domain/entities/content_item.dart';
+import '../../../campaigns/presentation/widgets/content_labels.dart';
 
 /// A small square picture of a recipe or chef, or the kind's icon.
 class ContentThumbnail extends StatelessWidget {

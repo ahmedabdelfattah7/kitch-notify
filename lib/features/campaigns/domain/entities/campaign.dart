@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart' show immutable;
 
-import '../../../compose/domain/entities/tap_target.dart';
+import 'tap_target.dart';
 
 /// Who receives a notification. The Kitch app subscribes each production
 /// install to its platform's topic.

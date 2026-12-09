@@ -2,10 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kitch_notify/core/error/failure.dart';
 import 'package:kitch_notify/core/network/api_client.dart';
 import 'package:kitch_notify/core/result/result.dart';
+import 'package:kitch_notify/features/campaigns/domain/entities/content_item.dart';
+import 'package:kitch_notify/features/campaigns/domain/entities/tap_target.dart';
 import 'package:kitch_notify/features/compose/data/repositories/content_repository_impl.dart';
 import 'package:kitch_notify/features/compose/data/sources/content_remote_source.dart';
-import 'package:kitch_notify/features/compose/domain/entities/content_item.dart';
-import 'package:kitch_notify/features/compose/domain/entities/tap_target.dart';
 
 import '../../helpers/content_fakes.dart';
 import '../../helpers/fake_http.dart';

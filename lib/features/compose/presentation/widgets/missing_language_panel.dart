@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../domain/entities/content_item.dart';
+import '../../../campaigns/domain/entities/content_item.dart';
 import 'content_search_panel.dart';
 
 /// Explains a missing language version and lets the sender pick it.

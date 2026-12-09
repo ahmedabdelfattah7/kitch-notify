@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/util/text_direction.dart';
-import '../../../../l10n/app_localizations.dart';
+import '../../l10n/app_localizations.dart';
+import '../theme/app_colors.dart';
+import '../util/text_direction.dart';
 
 enum _Platform { android, ios }
 

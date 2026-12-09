@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kitch_notify/features/campaigns/data/models/campaign_json.dart';
 import 'package:kitch_notify/features/campaigns/domain/entities/campaign.dart';
 import 'package:kitch_notify/features/campaigns/domain/entities/notification_template.dart';
-import 'package:kitch_notify/features/compose/domain/entities/tap_target.dart';
+import 'package:kitch_notify/features/campaigns/domain/entities/tap_target.dart';
 import 'package:kitch_notify/features/session/domain/entities/member.dart';
 
 import '../../helpers/campaign_bodies.dart';

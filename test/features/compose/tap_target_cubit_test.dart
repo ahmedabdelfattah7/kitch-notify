@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kitch_notify/core/result/result.dart';
-import 'package:kitch_notify/features/compose/domain/entities/content_item.dart';
-import 'package:kitch_notify/features/compose/domain/entities/tap_target.dart';
+import 'package:kitch_notify/features/campaigns/domain/entities/content_item.dart';
+import 'package:kitch_notify/features/campaigns/domain/entities/tap_target.dart';
 import 'package:kitch_notify/features/compose/presentation/cubit/tap_target_cubit.dart';
 
 import '../../helpers/content_fakes.dart';

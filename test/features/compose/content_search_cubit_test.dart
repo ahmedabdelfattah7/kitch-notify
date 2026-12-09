@@ -4,7 +4,7 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kitch_notify/core/error/failure.dart';
 import 'package:kitch_notify/core/result/result.dart';
-import 'package:kitch_notify/features/compose/domain/entities/content_item.dart';
+import 'package:kitch_notify/features/campaigns/domain/entities/content_item.dart';
 import 'package:kitch_notify/features/compose/presentation/cubit/content_search_cubit.dart';
 
 import '../../helpers/content_fakes.dart';

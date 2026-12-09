@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:kitch_notify/core/result/result.dart';
 import 'package:kitch_notify/features/campaigns/domain/entities/campaign.dart';
 import 'package:kitch_notify/features/campaigns/domain/entities/notification_template.dart';
+import 'package:kitch_notify/features/campaigns/domain/entities/tap_target.dart';
 import 'package:kitch_notify/features/campaigns/domain/entities/team_member.dart';
 import 'package:kitch_notify/features/campaigns/domain/repositories/campaign_repositories.dart';
-import 'package:kitch_notify/features/compose/domain/entities/tap_target.dart';
 import 'package:kitch_notify/features/session/domain/entities/member.dart';
 
 import 'content_fakes.dart';

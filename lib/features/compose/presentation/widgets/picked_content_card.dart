@@ -2,9 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../domain/entities/content_item.dart';
+import '../../../campaigns/domain/entities/content_item.dart';
+import '../../../campaigns/presentation/widgets/content_labels.dart';
 import '../cubit/tap_target_cubit.dart';
-import 'content_labels.dart';
 import 'content_thumbnail.dart';
 
 /// The picked item, with its English and Arabic versions.

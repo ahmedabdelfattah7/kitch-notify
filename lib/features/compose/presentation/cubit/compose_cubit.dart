@@ -5,9 +5,9 @@ import '../../../../core/result/result.dart';
 import '../../../../core/util/uuid.dart';
 import '../../../campaigns/domain/entities/campaign.dart';
 import '../../../campaigns/domain/entities/notification_template.dart';
+import '../../../campaigns/domain/entities/tap_target.dart';
 import '../../../campaigns/domain/repositories/campaign_repositories.dart';
 import '../../domain/compose_validation.dart';
-import '../../domain/entities/tap_target.dart';
 
 part 'compose_state.dart';
 

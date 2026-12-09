@@ -1,6 +1,6 @@
 import '../../../../core/result/result.dart';
-import '../entities/content_item.dart';
-import '../entities/tap_target.dart';
+import '../../../campaigns/domain/entities/content_item.dart';
+import '../../../campaigns/domain/entities/tap_target.dart';
 
 /// Kitch content lookups and the push data a destination becomes.
 abstract interface class ContentRepository {

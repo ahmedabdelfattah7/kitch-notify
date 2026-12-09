@@ -1,8 +1,8 @@
 import '../../../../core/result/result.dart';
-import '../../../compose/domain/entities/tap_target.dart';
 import '../../../session/domain/entities/member.dart';
 import '../entities/campaign.dart';
 import '../entities/notification_template.dart';
+import '../entities/tap_target.dart';
 import '../entities/team_member.dart';
 
 /// Sending, scheduling and looking back at notifications.

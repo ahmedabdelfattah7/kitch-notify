@@ -5,9 +5,9 @@ import '../../../../core/util/text_direction.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../campaigns/domain/entities/campaign.dart';
 import '../../../campaigns/domain/entities/notification_template.dart';
+import '../../../campaigns/domain/entities/tap_target.dart';
 import '../../../campaigns/presentation/widgets/campaign_labels.dart';
 import '../../domain/compose_validation.dart';
-import '../../domain/entities/tap_target.dart';
 
 /// Asks before sending or scheduling, summarising what goes out.
 Future<bool> confirmSend(
