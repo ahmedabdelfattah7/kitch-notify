@@ -234,6 +234,7 @@
   "detailCancelledBy": "ألغاه",
   "detailMode": "الوضع",
   "detailMessageId": "معرّف رسالة Firebase",
+  "detailReportsLabel": "تصنيف تقارير Firebase",
   "modeLive": "مباشر: يصل إلى الهواتف",
   "modeDryRun": "وضع الاختبار: تم التحقق دون تسليم",
   "templatesIntro": "إشعارات محفوظة يبدأ منها الفريق.",

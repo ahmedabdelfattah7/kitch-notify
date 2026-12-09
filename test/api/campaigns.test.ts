@@ -74,6 +74,7 @@ describe('POST /api/campaigns', () => {
       condition: "'all_ios_users' in topics || 'all_android_users' in topics",
       notification: { title: content.title, body: content.body, imageUrl: 'https://gokitch.com/x.jpg' },
       data: campaign.data,
+      fcmOptions: { analyticsLabel: `kitch-notify-${campaign.id.slice(0, 8)}` },
     });
   });
 
@@ -216,6 +217,7 @@ describe('POST /api/campaigns/test', () => {
     });
     expect(deps.push.sent[0]).toMatchObject({ topic: 'kitch-testing', data: { type: 'recipe' } });
     expect(deps.push.sent[0]?.data).not.toHaveProperty('campaignId');
+    expect(deps.push.sent[0]?.fcmOptions).toEqual({ analyticsLabel: 'kitch-notify-test' });
     expect(deps.campaigns.docs.size).toBe(0);
   });
 

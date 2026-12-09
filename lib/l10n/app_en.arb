@@ -321,6 +321,10 @@
   "detailCancelledBy": "Cancelled by",
   "detailMode": "Mode",
   "detailMessageId": "Firebase message ID",
+  "detailReportsLabel": "Firebase Reports label",
+  "@detailReportsLabel": {
+    "description": "Label to filter this send in Firebase console → Messaging → Reports. API sends are not listed under Campaigns there."
+  },
   "modeLive": "Live: delivered to phones",
   "modeDryRun": "Test mode: checked, not delivered",
   "templatesIntro": "Saved notifications the team starts from.",

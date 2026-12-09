@@ -6,7 +6,12 @@ import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 
 import { ConfigError } from '../../api/_lib/env.js';
-import { buildFcmMessage, KITCH_AUDIENCES } from '../../api/_lib/notification/fcm-message.js';
+import {
+  buildFcmMessage,
+  campaignAnalyticsLabel,
+  KITCH_AUDIENCES,
+  TEST_ANALYTICS_LABEL,
+} from '../../api/_lib/notification/fcm-message.js';
 import {
   createFcmSender,
   readSenderKeyPath,
@@ -66,6 +71,25 @@ describe('buildFcmMessage', () => {
 
     expect(message).toMatchObject({ topic: 'kitch-staging', data: {} });
     expect(message.notification).toEqual({ title: 'Hi', body: 'There' });
+    expect(message).not.toHaveProperty('fcmOptions');
+  });
+
+  it('labels a message for the Firebase console Reports tab', () => {
+    const message = buildFcmMessage({
+      target: KITCH_AUDIENCES.production,
+      content: { title: 'Hi', body: 'There' },
+      data: {},
+      analyticsLabel: campaignAnalyticsLabel('22a939ab-159f-48dc-92f6-87fa58b6154c'),
+    });
+
+    expect(message.fcmOptions).toEqual({ analyticsLabel: 'kitch-notify-22a939ab' });
+  });
+
+  it('keeps every label inside FCM\'s format', () => {
+    const format = /^[a-zA-Z0-9-_.~%]{1,50}$/;
+    expect(campaignAnalyticsLabel('22a939ab-159f-48dc-92f6-87fa58b6154c')).toMatch(format);
+    expect(campaignAnalyticsLabel('a b/c:d')).toMatch(format);
+    expect(TEST_ANALYTICS_LABEL).toMatch(format);
   });
 });
 

@@ -785,6 +785,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detailMessageId => 'Firebase message ID';
 
   @override
+  String get detailReportsLabel => 'Firebase Reports label';
+
+  @override
   String get modeLive => 'Live: delivered to phones';
 
   @override

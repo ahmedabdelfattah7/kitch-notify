@@ -1502,6 +1502,12 @@ abstract class AppLocalizations {
   /// **'Firebase message ID'**
   String get detailMessageId;
 
+  /// Label to filter this send in Firebase console → Messaging → Reports. API sends are not listed under Campaigns there.
+  ///
+  /// In en, this message translates to:
+  /// **'Firebase Reports label'**
+  String get detailReportsLabel;
+
   /// No description provided for @modeLive.
   ///
   /// In en, this message translates to:

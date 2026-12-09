@@ -775,6 +775,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get detailMessageId => 'معرّف رسالة Firebase';
 
   @override
+  String get detailReportsLabel => 'تصنيف تقارير Firebase';
+
+  @override
   String get modeLive => 'مباشر: يصل إلى الهواتف';
 
   @override

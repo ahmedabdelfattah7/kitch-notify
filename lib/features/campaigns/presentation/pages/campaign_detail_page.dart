@@ -112,6 +112,8 @@ class _Details extends StatelessWidget {
         campaign.mode == PushMode.live ? l10n.modeLive : l10n.modeDryRun,
       ),
       if (campaign.messageId case final id?) (l10n.detailMessageId, id),
+      if (campaign.messageId != null && campaign.mode == PushMode.live)
+        (l10n.detailReportsLabel, campaign.reportsLabel),
     ];
 
     final summary = Card(

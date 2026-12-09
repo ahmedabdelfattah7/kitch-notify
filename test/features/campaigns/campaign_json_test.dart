@@ -54,6 +54,18 @@ void main() {
       expect(campaign.isScheduled, isTrue);
     });
 
+    test('names the label its push has in Firebase Reports', () {
+      final campaign = campaignFromJson(campaignJson());
+      expect(
+        campaign.reportsLabel,
+        'kitch-notify-${campaign.id.substring(0, 8)}',
+      );
+      expect(
+        campaign.reportsLabel,
+        matches(RegExp(r'^[a-zA-Z0-9-_.~%]{1,50}$')),
+      );
+    });
+
     test('reads a chef target from its single id', () {
       final campaign = campaignFromJson(
         campaignJson(target: const {'kind': 'chef', 'id': '42'}),

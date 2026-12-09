@@ -33,6 +33,19 @@ export type PushContent = {
 };
 
 /**
+ * Messages sent through the API never appear in the Firebase console's
+ * Campaigns list; with an analytics label they are counted in its Messaging →
+ * Reports tab, filtered by that label. FCM reports at most 100 unique labels a
+ * day, so every test send shares one.
+ */
+export const TEST_ANALYTICS_LABEL = 'kitch-notify-test';
+
+/** A campaign's label: `kitch-notify-` and the first 8 characters of its id. */
+export function campaignAnalyticsLabel(campaignId: string): string {
+  return `kitch-notify-${campaignId.replace(/[^a-zA-Z0-9-_.~%]/g, '').slice(0, 8)}`;
+}
+
+/**
  * The one place that turns a notification into an FCM message. Android uses
  * the channel and icon the Kitch app registers
  * (Kitch-App lib/notifications/notifications_services.dart).
@@ -42,17 +55,20 @@ export function buildFcmMessage({
   content,
   data,
   campaignId,
+  analyticsLabel,
 }: {
   target: FcmTarget;
   content: PushContent;
   data: NotificationData;
   campaignId?: string;
+  analyticsLabel?: string;
 }): Message {
   const image = content.imageUrl ? { imageUrl: content.imageUrl } : {};
   return {
     ...target,
     notification: { title: content.title, body: content.body, ...image },
     data: { ...data, ...(campaignId ? { campaignId } : {}) },
+    ...(analyticsLabel ? { fcmOptions: { analyticsLabel } } : {}),
     android: {
       priority: 'high',
       notification: {

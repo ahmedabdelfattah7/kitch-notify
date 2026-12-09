@@ -29,6 +29,7 @@ Campaign campaign({
   DateTime? createdAt,
   DateTime? sendAt,
   DateTime? sentAt,
+  String? messageId,
   String? error,
 }) => Campaign(
   id: id,
@@ -42,6 +43,7 @@ Campaign campaign({
   createdBy: saraPerson,
   sendAt: sendAt,
   sentAt: sentAt,
+  messageId: messageId,
   error: error,
 );
 

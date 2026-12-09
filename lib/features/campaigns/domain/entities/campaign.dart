@@ -98,6 +98,12 @@ final class Campaign {
 
   /// When it went (or goes) out, for sorting and display.
   DateTime get when => sentAt ?? sendAt ?? createdAt;
+
+  /// The analytics label its push carries, to filter the Firebase console's
+  /// Messaging → Reports tab. API sends never appear under Campaigns there.
+  /// Matches the API's `campaignAnalyticsLabel`.
+  String get reportsLabel =>
+      'kitch-notify-${id.length <= 8 ? id : id.substring(0, 8)}';
 }
 
 /// A notification to create: send now, or at [sendAt].

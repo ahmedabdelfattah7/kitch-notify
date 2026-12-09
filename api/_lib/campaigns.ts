@@ -4,7 +4,13 @@ import type { Message } from 'firebase-admin/messaging';
 import { z } from 'zod';
 
 import { requireMember } from './auth.js';
-import { buildFcmMessage, KITCH_AUDIENCES, type FcmTarget } from './notification/fcm-message.js';
+import {
+  buildFcmMessage,
+  campaignAnalyticsLabel,
+  KITCH_AUDIENCES,
+  TEST_ANALYTICS_LABEL,
+  type FcmTarget,
+} from './notification/fcm-message.js';
 import { buildNotificationData, TapTargetSchema } from './notification/tap-target.js';
 import { pushErrorCode } from './push.js';
 import {
@@ -76,6 +82,7 @@ export function campaignMessage(campaign: CampaignRecord): Message {
     target: audienceTarget(campaign.audience),
     content: pushContent(campaign.content),
     data: campaign.data,
+    analyticsLabel: campaignAnalyticsLabel(campaign.id),
   });
 }
 
@@ -198,6 +205,7 @@ export function registerCampaignRoutes(app: Hono<ApiEnv>, deps: AppDeps) {
       target: token ? { token } : KITCH_AUDIENCES.testing,
       content: pushContent(content),
       data: buildNotificationData(target),
+      analyticsLabel: TEST_ANALYTICS_LABEL,
     });
     if (!fitsFcmLimit(message)) return c.json({ error: 'payload_too_large' }, 400);
 
